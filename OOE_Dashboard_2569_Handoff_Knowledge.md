@@ -1,6 +1,6 @@
 # OOE Dashboard 2569 — Handoff & Knowledge Base
 
-> **ACTIVE RULE (18/11/2569):** AI Tutor/Podcast CourseScore ใช้ MAX เฉพาะ Profile ที่เป็น `courseType` เดียวกันและกลุ่มผู้เรียนเดียวกัน; ถ้ามี instructor suffix ใน Course Profile ให้ถือเป็นกลุ่มผู้สอนแยก; เฉลี่ยคะแนนระหว่างกลุ่มผู้สอน แล้วเฉลี่ยระหว่าง `courseType` ที่ต่างกัน โดยยังเต็ม 1 คะแนนต่อ `faculty + courseCode`. ดูรายละเอียดท้ายเอกสารหัวข้อ 18/11/2569; ข้อความเก่าเรื่อง AVERAGE ทุก Profile เป็นประวัติเดิมเท่านั้น
+> **ACTIVE RULE (18/11/2569):** AI Tutor/Podcast CourseScore ใช้ MAX เฉพาะ Profile ที่เป็น `courseType` เดียวกันและกลุ่มผู้เรียนเดียวกัน; ถ้ามี instructor suffix ใน Course Profile ให้ถือเป็นกลุ่มผู้สอนแยก; เฉลี่ยคะแนนระหว่างกลุ่มผู้สอน แล้วเฉลี่ยระหว่าง `courseType` ที่ต่างกัน โดยยังเต็ม 1 คะแนนต่อ `faculty + courseCode`. **ข้อยกเว้น OWNER 30/11/2569:** DGA241 คณะดิจิทัลมีเดีย คู่ GN/GR (TL)-(TT) เดียวกันใช้ MAX ข้ามประเภทเฉพาะคู่ Profile ที่ยืนยันแล้ว. ดูรายละเอียดท้ายเอกสารหัวข้อ 18/11/2569 และ 30/11/2569; ข้อความเก่าเรื่อง AVERAGE ทุก Profile เป็นประวัติเดิมเท่านั้น
 
 > Living handoff note สำหรับส่งต่องาน กู้บริบท และใช้เป็นแหล่งอ้างอิงก่อนแก้ระบบ  
 > **อัปเดตล่าสุด: 30/11/2569**  
@@ -2276,3 +2276,18 @@ Phase 1 **ยังไม่เดาชื่อภาษาอังกฤษ�
 - [GitHub Pages workflow #46344902119](https://github.com/donut204/ooe-dashboard-2569/actions/runs/46344902119) had exact `head_sha=507336a94473747cde80e2e7df1db4326594d199`, and its overall status **completed / success**. Build/report/deploy succeeded; this is confirmed CI publication, **not authenticated visual browser E2E**.
 - Date-scoped isolated V8 checks passed: new Thai `30/11/2569`, English `30/11/2026`, localized EN reference label, scripts' JavaScript syntax in all three HTML shells plus both i18n assets, and unchanged CSV source/gid bindings. All touched test scripts syntax-parsed; an actual full Node test runner was not executed in this cycle.
 - This post-release MD-only commit advances the `main` HEAD beyond the code merge SHA and triggers another Pages run. Track both exact SHAs separately; always fetch current HEAD before next task.
+
+## 30/11/2569 — OWNER single-course shared learner group exception: DGA241 AI Tutor / Podcast
+
+### Owner decision and read-only published-source evidence
+- OWNER confirms that **DGA241 in คณะดิจิทัลมีเดีย**, `691GN-DGA241(TL)-(TT)` and `691GR-DGA241(TL)-(TT)`, are **one actual learner cohort** even though their `courseType` differs (`GN` and `GR`). Owner requests one narrow exception on **both AI Tutor and Podcast**, while retaining the approved `MAX by learner cohort → AVG cohorts within type → AVG types` for every other course.
+- Verified **live native workbook** `Report691_18_11_2569` spreadsheet `1q8Dfe2f79ehjk7NsefGGYP6UduajKJDV7E79w1_fKMg`, published tabs `AI_Tutor_Public` (gid `223035731`) and `Podcast_Public` (gid `149082930`) on 30/11/2569. Both contain two rows for DGA241 (source row indices 195 GN and 225 GR); same faculty `ดิจิทัลมีเดีย`, same `courseCode=DGA241`, same instructor, matching `(TL)-(TT)` naming. AI Tutor: GN ProfileScore **0.00%**, GR **100.00%**; Podcast: GN **0.00%** (0 podcasts), GR **100.00%** (15 podcasts). Raw per-Profile statuses remain `ไม่ทำ` GN and `ทำ` AI / `ทำครบ` Podcast GR. No upstream Google Sheet writes or corrections.
+- Under default cross-type AVG each page previously gave **(0 + 1) / 2 = 0.50 / 1**, status **จัดทำไม่ครบ**. Approved DGA241 pair must give **MAX(0,1) = 1.00 / 1**, **ทำครบ**, still **1 course / 2 Profiles**. Source Profile scores, counts, labels, per-Profile statuses, and links remain unmodified.
+
+### Implementation bounds and verification
+- Preflight `main@f4b9dace26f7308c5e535ce71e686fdcfa1295a6`, no open PR. Target branch `fix/dga241-shared-cohort-ai-podcast-20261130`.
+- Only change `assets/ooe-course-score.js` in runtime: if and **only if** all two Profiles match exact faculty, course code, `GN/GR` type and expected full Course Profile names, compute MAX across the pair. If either identity is different or there is any extra Profile, use the **unaltered original** per-courseType/cohort aggregation. No teacher-name or student-count inference and no extra cross-type exceptions.
+- Existing `groupCourses()` calls in **both** `ai-tutor.html` and `podcast.html` already share `window.OOECourseScore.courseScore(g.profiles)`. Only the helper's browser cache version changes to `20261130-dga241-shared-v1` in both pages to ensure the fix is served. GR/GS `index.html` is untouched.
+- `tests/ooe-course-score.test.js` adds the exact DGA241 0/1 and 1/0 cases, partial score case, other faculty/code/suffix and extra-Profile fallback cases; existing GN/GR/GS/GU/instructor cohorts regressions retained.
+- Check direct helper outputs, both HTML helper script bindings, unchanged public CSV gids and relevant scripts' JS syntax. Run actual Node/Browser tests only where environment supports; **do not claim authenticated Browser E2E** from a GitHub Pages deploy result.
+- After merge, record exact PR/SHA/Pages completed-success evidence separately and note that any subsequent Handoff-only SHA differs from the code deployment SHA.
