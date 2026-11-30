@@ -25,4 +25,19 @@ close(courseScore([]),0,'empty array');
 close(courseScore([p('GN','T',1.2)]),1,'score clamped upper');
 assert.equal(cohortKey(p('GN','T',1,'Liting.Pe')),'instructor:liting.pe');
 assert.equal(cohortKey(p('GN','T',1)),'shared');
-console.log('PASS: 18 course-score assertions');
+// OWNER-approved narrow exception: only Digital Media DGA241's exact published GN/GR TT pair.
+const dga=(type,score,faculty='ดิจิทัลมีเดีย',courseCode='DGA241',suffix='')=>({
+  faculty,courseCode,courseType:type,
+  courseProfile:'691'+type+'-DGA241(TL)-(TT)'+suffix,
+  profileScore:score
+});
+close(courseScore([dga('GN',0),dga('GR',1)]),1,'DGA241 GN 0 GR 1 shared learner cohort');
+close(courseScore([dga('GR',0),dga('GN',1)]),1,'DGA241 exception order independent');
+close(courseScore([dga('GN',.4),dga('GR',.8)]),.8,'DGA241 MAX preserves partial score');
+close(courseScore([dga('GN',0,'คณะอื่น'),dga('GR',1,'คณะอื่น')]),.5,'DGA241 other faculty keeps courseType average');
+close(courseScore([dga('GN',0,'ดิจิทัลมีเดีย','OTHER'),dga('GR',1,'ดิจิทัลมีเดีย','OTHER')]),.5,'other course code keeps average');
+close(courseScore([dga('GN',0,'ดิจิทัลมีเดีย','DGA241','-newgroup'),dga('GR',1)]),.5,'different Profile suffix does not get exception');
+close(courseScore([dga('GN',0),dga('GR',1),{
+  ...dga('GN',.4),courseProfile:'691GN-DGA241(TL)-(T)'
+}]),.7,'extra Profile invalidates narrow exception, retains ordinary type aggregation');
+console.log('PASS: 25 course-score assertions');
