@@ -3,7 +3,7 @@
 > **ACTIVE RULE (18/11/2569):** AI Tutor/Podcast CourseScore ใช้ MAX เฉพาะ Profile ที่เป็น `courseType` เดียวกันและกลุ่มผู้เรียนเดียวกัน; ถ้ามี instructor suffix ใน Course Profile ให้ถือเป็นกลุ่มผู้สอนแยก; เฉลี่ยคะแนนระหว่างกลุ่มผู้สอน แล้วเฉลี่ยระหว่าง `courseType` ที่ต่างกัน โดยยังเต็ม 1 คะแนนต่อ `faculty + courseCode`. ดูรายละเอียดท้ายเอกสารหัวข้อ 18/11/2569; ข้อความเก่าเรื่อง AVERAGE ทุก Profile เป็นประวัติเดิมเท่านั้น
 
 > Living handoff note สำหรับส่งต่องาน กู้บริบท และใช้เป็นแหล่งอ้างอิงก่อนแก้ระบบ  
-> **อัปเดตล่าสุด: 23/11/2569**  
+> **อัปเดตล่าสุด: 30/11/2569**  
 > Repo: `donut204/ooe-dashboard-2569`
 
 ---
@@ -103,7 +103,7 @@ Native spreadsheet ที่ตรวจจริง: `Report691_18_11_2569` —
 
 - หัว GR ตามคำสั่ง OWNER ล่าสุด: **Dashboard รายวิชานอกแผน GR**; หัว GS: **Dashboard รายวิชา Fully Online GS** (PR #41). `index.html > syncPageIdentity()` ใช้ `page.dashboardCourse.GR` / `.GS` และ title ของแท็บ browser ใช้ `page.documentTitle.GR` / `.GS`, อยู่ใน `assets/ooe-i18n.js`. English: `Non-Plan GR Course Dashboard`, `Fully Online GS Course Dashboard`. HTML fallback ของหน้า GR ต้องเป็นชื่อใหม่ด้วย
 - Subtitle เดิม **ปีการศึกษา 2569 · ภาคการศึกษา 1** ห้ามแก้โดยไม่ได้รับคำสั่ง
-- **Reference date ทุกหน้าแสดง 23/11/2569** (EN **23/11/2026**) จาก `assets/ooe-i18n.js > REFERENCE_DATE = '2026-11-18'` และ fallback/page translation. เป็น **วันที่ OWNER กำหนดเอง** ไม่ใช่ timestamp การโหลด Source หรือวันที่ระบบปัจจุบัน. การเพิ่มข้อมูลใน Google Sheets ไม่เปลี่ยน label นี้อัตโนมัติ
+- **Reference date ทุกหน้าแสดง 30/11/2569** (EN **30/11/2026**) จาก `assets/ooe-i18n.js > REFERENCE_DATE = '2026-11-30'` และ fallback/page translation. เป็น **วันที่ OWNER กำหนดเอง** ไม่ใช่ timestamp การโหลด Source หรือวันที่ระบบปัจจุบัน. การเพิ่มข้อมูลใน Google Sheets ไม่เปลี่ยน label นี้อัตโนมัติ
 - เมื่อแก้ i18n ต้องตรวจ TH/EN และ bump asset `?v=` ในหน้า HTML ที่ใช้ไฟล์นั้นเพื่อป้องกัน Browser cache. ไม่แก้ `ai-tutor.html`/ `podcast.html` จากงาน Wording ของ GR/GS ถ้าไม่จำเป็น
 
 ### 0.8 งานที่ทำเสร็จ — Audit Trail PR #34–#41
@@ -2256,3 +2256,17 @@ Phase 1 **ยังไม่เดาชื่อภาษาอังกฤษ�
 - [GitHub Pages workflow #45111856203](https://github.com/donut204/ooe-dashboard-2569/actions/runs/45111856203) head SHA exactly matches that code merge SHA; overall **completed / success**, with `build`, `deploy`, and `report-build-status` all **completed / success**. This confirms the Production publication pipeline, **not an authenticated browser visual E2E test**.
 - Isolated V8 checks: all inline scripts in three HTML shells, shared i18n and page-i18n compile; current `OOEI18n.referenceDate()` returns TH `23/11/2569` and EN `23/11/2026`, and the EN source-reference label is `Data as of 23/11/2026`. Four modified test source files also syntax-parse; not claiming a full Node test runner was executed in this cycle.
 - This post-release documentation-only commit will advance `main` beyond the code merge SHA. Fetch fresh HEAD on all subsequent tasks; do not mistake this doc SHA for the exact code deployment SHA.
+
+## 30/11/2569 — OWNER updates displayed reference date across all four Dashboard pages
+
+### Decision and scope (supersedes 23/11/2569 date display)
+- OWNER requested the manual **displayed source reference label** change to **`ข้อมูลอ้างอิง ณ วันที่ 30/11/2569`** (English **`Data as of 30/11/2026`**) across GR, GS, AI Tutor, and Podcast. This is a user-controlled presentation label, **not independently verified evidence that Google Sheets/public CSV data was refreshed on 30 November**.
+- Preserve original Google Sheet/Public CSV sources and gids, source calculations, KPI/card/course/Profile counts, filter/status/cohort/CourseScore semantics, authentication, layout, and responsiveness. No writes to Google Sheets or source data.
+
+### Code, tests, and QA
+- Preflight: refreshed `main@d81fd67886a2a8a014b1ad5a7f38e10edaecff7e`, no open PR; read full Handoff, inspected all three HTML shells, both i18n modules and impacted regression tests. Branch: `chore/reference-date-20261130-all-pages`.
+- `assets/ooe-i18n.js`: shared canonical ISO reference date `2026-11-23` → **`2026-11-30`**, retaining existing Thai BE/Gregorian EN conversion. `assets/ooe-page-i18n.js`: update exact Thai/English text mapping.
+- `index.html` (GR/GS), `ai-tutor.html`, `podcast.html`: change default header fallback to `30/11/2569`, cache-bust shared i18n URL to `?v=20261130-reference-date-v1` and both AI Tutor/Podcast page-i18n URLs likewise.
+- Rename/update `tests/ooe-reference-date-20261123.test.js` → `tests/ooe-reference-date-20261130.test.js` and update three other regression-test cache version assertions. Active summary Section 0.7 corrected (the old canonical `2026-11-18` reference in its explanation was stale).
+- QA scope: compare exact string replacements and unchanged source CSV ids/bindings, check HTML inline script syntax, both shared i18n scripts, Thai/English runtime conversion, updated test assertions, and GitHub PR diff. No authenticated desktop/mobile browser visual E2E result can be claimed without real execution.
+- On merging, record actual PR, merge SHA, and GitHub Pages workflow status separately; do not confuse the later documentation SHA with code deployment.
