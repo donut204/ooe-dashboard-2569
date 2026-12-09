@@ -41,8 +41,8 @@ test("GS Thai heading equals OWNER-approved Sunday-plan wording",()=>{
 test("switching to English uses translated GR/GS labels and tab titles",()=>{
  i18n.setLanguage("en",{persist:false,updateQuery:false});
  assert.deepEqual(actualHeading("GR"),{
-   heading:"Non-Plan GR Course Dashboard",
-   title:"Non-Plan GR Course Dashboard | OOE 2026"
+   heading:"Dashboard Replacement Course GR",
+   title:"Dashboard Replacement Course GR | OOE 2026"
  });
  assert.deepEqual(actualHeading("GS"),{
    heading:"Dashboard SuperReplacement Course GS",
@@ -51,7 +51,7 @@ test("switching to English uses translated GR/GS labels and tab titles",()=>{
 });
 test("HTML fallback is new GR title and i18n cache tag changes",()=>{
  assert.match(html,/<h1 id="pageTitle">Dashboard รายวิชานอกแผน GR<\/h1>/);
- assert.match(html,/assets\/ooe-i18n\.js\?v=20261209-gs-gr-nav-labels-v4/);
+ assert.match(html,/assets\/ooe-i18n\.js\?v=20261209-gr-replacement-v5/);
  assert.doesNotMatch(html,/<h1 id="pageTitle">Dashboard รายวิชา GR<\/h1>/);
  assert.match(inline,/syncPageIdentity\(\)/);
 });
@@ -80,18 +80,18 @@ test("all four GS section labels follow the new approved wording in both languag
  assert.equal(i18n.t("donut.title.GS"),"Content Progress Distribution — SuperReplacement Course GS");
  assert.equal(i18n.t("detail.title.GS",{semester:i18n.t("table.semesterValue")}),"SuperReplacement Course GS Details 1/2026");
 });
-test("GS-only rendering uses specific translation keys while GR retains generic headings",()=>{
- assert.match(inline,/activeType==='GS'\?t\('chart.title.GS'\):t\('chart.title',\{type:activeType\}\)/);
- assert.match(inline,/activeType==='GS'\?t\('donut.title.GS'\):t\('donut.title',\{type:activeType\}\)/);
- assert.match(inline,/activeType==='GS'\?t\('detail.title.GS',\{semester:t\('table.semesterValue'\)\}\):t\('detail.title',\{type:activeType,semester:t\('table.semesterValue'\)\}\)/);
+test("GS and GR render their own section title translations without changing business data",()=>{
+ assert.match(inline,/\$\('chartTitle'\)\.textContent=t\('chart.title.'\+activeType\)/);
+ assert.match(inline,/\$\('donutTitle'\)\.textContent=t\('donut.title.'\+activeType\)/);
+ assert.match(inline,/\$\('detailTitle'\)\.textContent=t\('detail.title.'\+activeType,\{semester:t\('table.semesterValue'\)\}\)/);
  i18n.setLanguage("th",{persist:false,updateQuery:false});
- assert.equal(i18n.t("chart.title",{type:"GR"}),"ผลการตรวจแยกตามคณะ — GR");
- assert.equal(i18n.t("donut.title",{type:"GR"}),"สัดส่วนความคืบหน้าของเนื้อหา — GR");
- assert.equal(i18n.t("detail.title",{type:"GR",semester:i18n.t("table.semesterValue")}),"รายละเอียดรายวิชา GR 1/2569");
+ assert.equal(i18n.t("chart.title.GR"),"ผลการตรวจแยกตามคณะ — นอกแผน GR");
+ assert.equal(i18n.t("donut.title.GR"),"สัดส่วนความคืบหน้าของเนื้อหา — นอกแผน GR");
+ assert.equal(i18n.t("detail.title.GR",{semester:i18n.t("table.semesterValue")}),"รายละเอียดรายวิชานอกแผน GR 1/2569");
  i18n.setLanguage("en",{persist:false,updateQuery:false});
- assert.equal(i18n.t("chart.title",{type:"GR"}),"Review Results by Faculty — GR");
- assert.equal(i18n.t("donut.title",{type:"GR"}),"Content Progress Distribution — GR");
- assert.equal(i18n.t("detail.title",{type:"GR",semester:i18n.t("table.semesterValue")}),"GR Course Details 1/2026");
+ assert.equal(i18n.t("chart.title.GR"),"Review Results by Faculty — Replacement Course GR");
+ assert.equal(i18n.t("donut.title.GR"),"Content Progress Distribution — Replacement Course GR");
+ assert.equal(i18n.t("detail.title.GR",{semester:i18n.t("table.semesterValue")}),"Replacement Course GR Details 1/2026");
 });
 
 // OWNER 09/12: GS and GR navigation labels must match selected course group without changing tab wiring.
@@ -103,7 +103,7 @@ test("GS and GR navigation buttons show approved names in Thai and English",()=>
  assert.match(html,/<button class="tab" data-type="GR" type="button" data-i18n="nav.gr">รายวิชานอกแผน GR<\/button>/);
  i18n.setLanguage("en",{persist:false,updateQuery:false});
  assert.equal(i18n.t("nav.gs"),"SuperReplacement Course GS");
- assert.equal(i18n.t("nav.gr"),"Non-Plan Course GR");
+ assert.equal(i18n.t("nav.gr"),"Replacement Course GR");
  assert.match(html,/data-i18n="nav.aiTutor">AI Tutor<\/a>/);
  assert.match(html,/data-i18n="nav.podcast">Podcast<\/a>/);
 });
@@ -113,4 +113,21 @@ test("GS/GR navigation remains connected and longer labels fit two-column mobile
  assert.match(html,/\.page-tabs\{flex-wrap:wrap\}/);
  assert.match(html,/@media\(max-width:650px\)\{\.page-tabs\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}/);
  assert.match(html,/\.page-tabs \.tab\{min-width:0;height:auto;min-height:42px/);
+});
+
+// OWNER 09/12: GR section headings mirror the GS naming system, without altering shared GS strings.
+test("GR Profile heading and page names mirror GS in Thai and English",()=>{
+ i18n.setLanguage("th",{persist:false,updateQuery:false});
+ assert.match(inline,/I18N\.getLanguage\(\)==='th'\?'ข้อมูลระดับ Profile รายวิชานอกแผน GR':'Profile Summary — Replacement Course GR'/);
+ assert.equal(i18n.t("page.dashboardCourse.GR"),"Dashboard รายวิชานอกแผน GR");
+ assert.equal(i18n.t("chart.title.GR"),"ผลการตรวจแยกตามคณะ — นอกแผน GR");
+ assert.equal(i18n.t("donut.title.GR"),"สัดส่วนความคืบหน้าของเนื้อหา — นอกแผน GR");
+ assert.equal(i18n.t("detail.title.GR",{semester:i18n.t("table.semesterValue")}),"รายละเอียดรายวิชานอกแผน GR 1/2569");
+ i18n.setLanguage("en",{persist:false,updateQuery:false});
+ assert.equal(i18n.t("page.dashboardCourse.GR"),"Dashboard Replacement Course GR");
+ assert.equal(i18n.t("page.documentTitle.GR"),"Dashboard Replacement Course GR | OOE 2026");
+ assert.equal(i18n.t("chart.title.GR"),"Review Results by Faculty — Replacement Course GR");
+ assert.equal(i18n.t("donut.title.GR"),"Content Progress Distribution — Replacement Course GR");
+ assert.equal(i18n.t("detail.title.GR",{semester:i18n.t("table.semesterValue")}),"Replacement Course GR Details 1/2026");
+ assert.equal(i18n.t("nav.gr"),"Replacement Course GR");
 });

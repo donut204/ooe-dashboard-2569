@@ -34,7 +34,7 @@ html.auth-check body{visibility:hidden}
 <script src="auth-config.js"></script>
 <script src="auth.js"></script>
 <script>OOEAuth.requireAuth();</script>
-<script src="assets/ooe-i18n.js?v=20261209-gs-gr-nav-labels-v4"></script>
+<script src="assets/ooe-i18n.js?v=20261209-gr-replacement-v5"></script>
 
 <style>
 /* OOE dashboard micro-interactions */
@@ -297,7 +297,7 @@ const GS_WORDING={
   en:{heading:'Profile Summary — SuperReplacement Course GS',hint:'Updated from Google Sheets and current filters',all:'All Profiles',pass:'Passed Profiles',reviewing:'Profiles under review',fail:'Failed Profiles',noContent:'Profiles with no content',course:'Courses',profile:'Profiles',profiles:'Profile count',details:'Profile details',view:'View Profiles',hide:'Hide Profiles',coursePager:(a,b,n)=>`Courses ${a}–${b} of ${n}`,profilePager:(a,b,n)=>`Profiles ${a}–${b} of ${n}`,empty:'No courses match these filters',unknown:'No review result'}
 };
 function gsText(key){
-  if(key==='heading'&&activeType==='GR')return I18N.getLanguage()==='th'?'ข้อมูลระดับ Profile — GR':'GR Profile Summary';
+  if(key==='heading'&&activeType==='GR')return I18N.getLanguage()==='th'?'ข้อมูลระดับ Profile รายวิชานอกแผน GR':'Profile Summary — Replacement Course GR';
   return GS_WORDING[window.OOEI18n.getLanguage()][key];
 }
 function gsFacultyPager(start,end,total,count){
@@ -837,8 +837,8 @@ function render(reset=true){
   $('sourceSummary').dataset.state='ready';
   syncSourceSummary();
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.type===activeType));
-  $('chartTitle').textContent=activeType==='GS'?t('chart.title.GS'):t('chart.title',{type:activeType});
-  $('donutTitle').textContent=activeType==='GS'?t('donut.title.GS'):t('donut.title',{type:activeType});
+  $('chartTitle').textContent=t('chart.title.'+activeType);
+  $('donutTitle').textContent=t('donut.title.'+activeType);
   $('donutUnitLabel').textContent=activeType==='GR'?'Profile':t('donut.centerLabel');
   $('donutUnitDescription').textContent=activeType==='GR'
     ?(I18N.getLanguage()==='th'?'คำนวณจาก Profile ของรายวิชาที่ตรงตามตัวกรอง':'Calculated from Profiles within matching courses')
@@ -846,7 +846,7 @@ function render(reset=true){
   $('footerNote').textContent=activeType==='GR'
     ?(I18N.getLanguage()==='th'?'การ์ด KPI และกราฟรายคณะนับเป็นรายวิชา · การ์ด Profile และกราฟวงกลมนับเป็น Profile · ข้อมูลอ่านจาก Google Sheets':'KPI cards and faculty chart count courses; Profile cards and donut count Profiles. Read-only data from Google Sheets.')
     :t('footer.note');
-  $('detailTitle').textContent=activeType==='GS'?t('detail.title.GS',{semester:t('table.semesterValue')}):t('detail.title',{type:activeType,semester:t('table.semesterValue')});
+  $('detailTitle').textContent=t('detail.title.'+activeType,{semester:t('table.semesterValue')});
   const grCourses=activeType==='GR'?filteredGrCourses():null;
   const rows=grCourses?grCourses.flatMap(course=>course.profiles):filtered();
   setKpis(grCourses||rows);
