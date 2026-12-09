@@ -31,7 +31,7 @@ test("All 4 GR/GS/AI Tutor/Podcast pages have updated date fallback and cache-bu
       :/assets\/ooe-i18n\.js\?v=20261201-reference-date-v1/);
     assert.doesNotMatch(page,/ข้อมูลอ้างอิง ณ วันที่ 16\/11\/2569/);
     assert.doesNotMatch(page,/20261116-reference-date/);
-    if(file!=="index.html")assert.match(page,/assets\/ooe-page-i18n\.js\?v=20261201-reference-date-v1/);
+    if(file!=="index.html")assert.match(page,/assets\/ooe-page-i18n\.js\?v=20261209-nav-all-pages-v1/);
   }
 });
 test("AI Tutor and Podcast translation adapter maps date, without stale source-date",()=>{

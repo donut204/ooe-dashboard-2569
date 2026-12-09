@@ -8,7 +8,7 @@ const D={
 'สำนักการจัดการศึกษาออนไลน์ (OOE)':'Office of Online Education (OOE)',
 'กำลังโหลดข้อมูลออนไลน์...':'Loading online data...',
 'ข้อมูลอ้างอิง ณ วันที่ 01/12/2569':'Data as of 01/12/2026',
-'หน้า GS':'GS','หน้า GR':'GR',
+'รายวิชารอบแผนวันอาทิตย์ GS':'SuperReplacement Course GS','รายวิชานอกแผน GR':'Replacement Course GR',
 'คณะ / วิทยาลัย':'Faculty / College','ทั้งหมด':'All',
 'ประเภทรายวิชา':'Course Type','สถานะ AI Tutor':'AI Tutor Status','สถานะ Podcast':'Podcast Status',
 'ทำครบทุก Profile':'Complete for All Profile','ครบทุก Profile':'Complete for All Profile',
