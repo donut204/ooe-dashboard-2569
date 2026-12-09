@@ -2379,3 +2379,15 @@ Phase 1 **ยังไม่เดาชื่อภาษาอังกฤษ�
 - [GitHub Pages workflow #48233262144](https://github.com/donut204/ooe-dashboard-2569/actions/runs/48233262144) exact `head_sha=a6ab652f27b6a5d3550039f4e8737bfcdcca8f01` is **completed / success**. Jobs `build`, `deploy`, `report-build-status` all **completed / success**. This is GitHub Pages production-pipeline evidence, **not authenticated browser visual E2E**.
 - **12/12 actual isolated JavaScript regression callbacks passed** (GS Thai chart and donut labels, TH/EN titles and other GS sections, preserved GR text, reference date, CSV contracts and script syntax). The other affected regression test sources passed JS syntax checks; full native Node suite and authenticated browser visual/mobile test not performed.
 - The MD-only follow-up commit advances `main` beyond the exact code deploy SHA and triggers another Pages run; track the latest SHA separately.
+
+## 09/12/2569 — OWNER renames GS/GR navigation buttons (Thai/English, responsive)
+
+### Decision and scope
+- Change only the two navigation buttons in `index.html`: Thai `หน้า GS` → **`รายวิชารอบแผนวันอาทิตย์ GS`** and `หน้า GR` → **`รายวิชานอกแผน GR`**. Owner previously approved English equivalents **`SuperReplacement Course GS`** and **`Non-Plan Course GR`**. Change `nav.gs`, `nav.gr` locale keys in `assets/ooe-i18n.js` and the two HTML fallbacks. **Do not change navigation tab identities** (`data-type=GS/GR`), handlers, active states, location hash or filtering.
+- Longer tab labels need layout: `.page-tabs` wraps on desktop, tabs support multi-line text and auto height; on mobile <=650px use **2 columns** rather than prior four cramped columns. AI Tutor/Podcast links and button active/selection styling unchanged.
+- Preserve all GS/GR H1/section title wording (including the latest two short chart headings), all KPIs, Profile counts and course logic, source CSV and data, DGA241 exception, source-reference date `2026-12-01`, auth, other pages and filters. No Google Sheets writes.
+
+### QA and release
+- Preflight current `main@e859ba7db9a0c7c0cf343faa8c805ba2bfe56fb3`, zero open PR, full Handoff (2382 lines) and actual HTML/i18n/test files read. Branch `chore/gs-gr-nav-labels-20261209`.
+- Bump `index.html` shared language JS cache version to `20261209-gs-gr-nav-labels-v4`, updating the title, reference-date, Profile-count and source-summary test expectations. Do not change AI Tutor/Podcast imports.
+- Check exact TH/EN navigation values and HTML fallback, fixed `data-type`/click handler, accessible/mobile CSS, preserved GR/GS titles and published CSV binding; run JS regression tests and review diff. Validate exact code merge SHA and GitHub Pages workflow `completed/success`, and document separately. CI success is not authenticated visual browser E2E.
