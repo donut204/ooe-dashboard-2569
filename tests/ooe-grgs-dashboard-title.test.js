@@ -51,7 +51,7 @@ test("switching to English uses translated GR/GS labels and tab titles",()=>{
 });
 test("HTML fallback is new GR title and i18n cache tag changes",()=>{
  assert.match(html,/<h1 id="pageTitle">Dashboard รายวิชานอกแผน GR<\/h1>/);
- assert.match(html,/assets\/ooe-i18n\.js\?v=20261209-gs-short-chart-headings-v3/);
+ assert.match(html,/assets\/ooe-i18n\.js\?v=20261209-gs-gr-nav-labels-v4/);
  assert.doesNotMatch(html,/<h1 id="pageTitle">Dashboard รายวิชา GR<\/h1>/);
  assert.match(inline,/syncPageIdentity\(\)/);
 });
@@ -92,4 +92,25 @@ test("GS-only rendering uses specific translation keys while GR retains generic 
  assert.equal(i18n.t("chart.title",{type:"GR"}),"Review Results by Faculty — GR");
  assert.equal(i18n.t("donut.title",{type:"GR"}),"Content Progress Distribution — GR");
  assert.equal(i18n.t("detail.title",{type:"GR",semester:i18n.t("table.semesterValue")}),"GR Course Details 1/2026");
+});
+
+// OWNER 09/12: GS and GR navigation labels must match selected course group without changing tab wiring.
+test("GS and GR navigation buttons show approved names in Thai and English",()=>{
+ i18n.setLanguage("th",{persist:false,updateQuery:false});
+ assert.equal(i18n.t("nav.gs"),"รายวิชารอบแผนวันอาทิตย์ GS");
+ assert.equal(i18n.t("nav.gr"),"รายวิชานอกแผน GR");
+ assert.match(html,/<button class="tab" data-type="GS" type="button" data-i18n="nav.gs">รายวิชารอบแผนวันอาทิตย์ GS<\/button>/);
+ assert.match(html,/<button class="tab" data-type="GR" type="button" data-i18n="nav.gr">รายวิชานอกแผน GR<\/button>/);
+ i18n.setLanguage("en",{persist:false,updateQuery:false});
+ assert.equal(i18n.t("nav.gs"),"SuperReplacement Course GS");
+ assert.equal(i18n.t("nav.gr"),"Non-Plan Course GR");
+ assert.match(html,/data-i18n="nav.aiTutor">AI Tutor<\/a>/);
+ assert.match(html,/data-i18n="nav.podcast">Podcast<\/a>/);
+});
+test("GS/GR navigation remains connected and longer labels fit two-column mobile grid",()=>{
+ assert.match(inline,/document.querySelectorAll\('\.tab'\)\.forEach\(b=>b.addEventListener\('click'/);
+ assert.match(inline,/b\.dataset\.type/);
+ assert.match(html,/\.page-tabs\{flex-wrap:wrap\}/);
+ assert.match(html,/@media\(max-width:650px\)\{\.page-tabs\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}/);
+ assert.match(html,/\.page-tabs \.tab\{min-width:0;height:auto;min-height:42px/);
 });
