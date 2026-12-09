@@ -2391,3 +2391,9 @@ Phase 1 **ยังไม่เดาชื่อภาษาอังกฤษ�
 - Preflight current `main@e859ba7db9a0c7c0cf343faa8c805ba2bfe56fb3`, zero open PR, full Handoff (2382 lines) and actual HTML/i18n/test files read. Branch `chore/gs-gr-nav-labels-20261209`.
 - Bump `index.html` shared language JS cache version to `20261209-gs-gr-nav-labels-v4`, updating the title, reference-date, Profile-count and source-summary test expectations. Do not change AI Tutor/Podcast imports.
 - Check exact TH/EN navigation values and HTML fallback, fixed `data-type`/click handler, accessible/mobile CSS, preserved GR/GS titles and published CSV binding; run JS regression tests and review diff. Validate exact code merge SHA and GitHub Pages workflow `completed/success`, and document separately. CI success is not authenticated visual browser E2E.
+
+### PR #53 — verified GitHub Pages production publication (09/12/2569)
+- [PR #53](https://github.com/donut204/ooe-dashboard-2569/pull/53) **merged** with exact code SHA **`2c5e9ed2add31eac49366c18c771c3aa17eb009b`**. Re-fetched main and verified both GS/GR Thai HTML fallbacks, shared Thai/English nav keys, mobile two-column grid and unchanged reference date.
+- [GitHub Pages workflow #48245277590](https://github.com/donut204/ooe-dashboard-2569/actions/runs/48245277590) head SHA **`2c5e9ed2add31eac49366c18c771c3aa17eb009b`**, **completed/success**; `build`, `deploy`, and `report-build-status` jobs all passed. This confirms Pages pipeline publication, not authenticated real browser visual verification.
+- Executed **14/14 isolated JS regression checks** (nav TH/EN, GR/GS titles, source/date contract, script syntax, mobile CSS and navigation wiring). Full native Node test suite and authenticated desktop/mobile browser E2E not run; responsive media queries checked statically.
+- This MD-only follow-up advances `main` HEAD and generates a separate Pages workflow; distinguish docs SHA from exact code deployment SHA.
