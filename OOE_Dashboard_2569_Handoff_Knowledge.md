@@ -2359,3 +2359,17 @@ Phase 1 **ยังไม่เดาชื่อภาษาอังกฤษ�
 - [GitHub Pages workflow #48231589636](https://github.com/donut204/ooe-dashboard-2569/actions/runs/48231589636) matches `head_sha=c2eeadd042f09ee24f070e080ced9bcb8d7efd17` and finished **completed/success**; `build`, `deploy`, `report-build-status` all **completed/success**. This verifies the production publication pipeline, not an authenticated visual browser E2E.
 - Executed **12/12 isolated JavaScript regression assertions**: both language GS/GR H1/browser titles, all 4 GS heading render/translation contracts, GR default heading preservation, reference date and CSV bindings, and HTML/translation syntax. Additional modified regression source files syntax-checked. Full Node CLI suite and authenticated browser visual/mobile QA were not run in this cycle.
 - This post-release documentation-only commit advances `main` beyond the exact code deploy SHA; record subsequent Pages workflow separately. Always fetch current HEAD on subsequent tasks.
+
+## 09/12/2569 — OWNER shortens only two GS chart headings (supersedes PR #51 Thai chart text)
+
+### Latest approved display strings and scope
+- OWNER provided a GS screenshot and explicitly requested these exact **Thai-only** heading changes:
+  - Faculty chart: `ผลการตรวจแยกตามคณะ — รายวิชารอบแผนวันอาทิตย์ GS` → **`ผลการตรวจแยกตามคณะ — แผนวันอาทิตย์ GS`**.
+  - Donut chart: `สัดส่วนความคืบหน้าของเนื้อหา — รายวิชารอบแผนวันอาทิตย์ GS` → **`สัดส่วนความคืบหน้าของเนื้อหา — แผนวันอาทิตย์ GS`**.
+- The existing GS-specific translation keys `chart.title.GS` and `donut.title.GS` are updated in `assets/ooe-i18n.js`; GS-only render dispatch in `index.html` remains unchanged. English equivalents retain their previously approved `SuperReplacement Course GS` wording; no new English wording was requested.
+- Leave unchanged all other GS headings: top header TH `Dashboard รายวิชารอบแผนวันอาทิตย์ GS`, EN `Dashboard SuperReplacement Course GS`, Profile summary `ข้อมูลระดับ Profile รายวิชารอบแผนวันอาทิตย์ GS`, and details `รายละเอียดรายวิชารอบแผนวันอาทิตย์ GS 1/2569`. GR and AI Tutor/Podcast page texts stay unchanged. All KPI totals, status/filter logic, chart computation, Google Sheets CSV source, DGA241 exception, reference date `2026-12-01`, auth and layout remain unchanged.
+
+### Change and release boundaries
+- Refreshed preflight: `main@852b07fd33b4006af839b59e93d83452cf3e2151`, zero open PR, read 2362-line canonical Handoff and GS-specific i18n/render/tests. Branch `chore/gs-shortened-chart-headings-20261209`.
+- Cache bust only `index.html` shared i18n resource `20261209-gs-superreplacement-v2` → `20261209-gs-short-chart-headings-v3`; AI/Podcast imports remain unchanged. Update GS chart/donut expectations in `tests/ooe-grgs-dashboard-title.test.js`, plus three cache-dependent test assertions.
+- Verify TH/EN headings, GS-only selection and GR unaffected, test relevant JS, compare exact diff; log verified PR/merge/Pages SHA separately. Do not report authenticated visual E2E unless actually performed.

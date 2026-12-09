@@ -51,7 +51,7 @@ test("switching to English uses translated GR/GS labels and tab titles",()=>{
 });
 test("HTML fallback is new GR title and i18n cache tag changes",()=>{
  assert.match(html,/<h1 id="pageTitle">Dashboard รายวิชานอกแผน GR<\/h1>/);
- assert.match(html,/assets\/ooe-i18n\.js\?v=20261209-gs-superreplacement-v2/);
+ assert.match(html,/assets\/ooe-i18n\.js\?v=20261209-gs-short-chart-headings-v3/);
  assert.doesNotMatch(html,/<h1 id="pageTitle">Dashboard รายวิชา GR<\/h1>/);
  assert.match(inline,/syncPageIdentity\(\)/);
 });
@@ -71,8 +71,8 @@ test("all four GS section labels follow the new approved wording in both languag
  assert.match(html,/id="gsProfileHeading">ข้อมูลระดับ Profile รายวิชารอบแผนวันอาทิตย์ GS<\/strong>/);
  assert.match(html,/aria-label="ข้อมูลระดับ Profile รายวิชารอบแผนวันอาทิตย์ GS"/);
  assert.match(inline,/th:\{heading:'ข้อมูลระดับ Profile รายวิชารอบแผนวันอาทิตย์ GS'/);
- assert.equal(i18n.t("chart.title.GS"),"ผลการตรวจแยกตามคณะ — รายวิชารอบแผนวันอาทิตย์ GS");
- assert.equal(i18n.t("donut.title.GS"),"สัดส่วนความคืบหน้าของเนื้อหา — รายวิชารอบแผนวันอาทิตย์ GS");
+ assert.equal(i18n.t("chart.title.GS"),"ผลการตรวจแยกตามคณะ — แผนวันอาทิตย์ GS");
+ assert.equal(i18n.t("donut.title.GS"),"สัดส่วนความคืบหน้าของเนื้อหา — แผนวันอาทิตย์ GS");
  assert.equal(i18n.t("detail.title.GS",{semester:i18n.t("table.semesterValue")}),"รายละเอียดรายวิชารอบแผนวันอาทิตย์ GS 1/2569");
  i18n.setLanguage("en",{persist:false,updateQuery:false});
  assert.match(inline,/en:\{heading:'Profile Summary — SuperReplacement Course GS'/);
