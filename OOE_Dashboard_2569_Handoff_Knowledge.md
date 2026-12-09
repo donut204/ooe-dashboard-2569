@@ -101,7 +101,7 @@ Native spreadsheet ที่ตรวจจริง: `Report691_18_11_2569` —
 
 ### 0.7 Header, คำศัพท์, ภาษา และวันที่
 
-- หัว GR ตามคำสั่ง OWNER ล่าสุด: **Dashboard รายวิชานอกแผน GR**; หัว GS: **Dashboard รายวิชารอบแผนวันอาทิตย์ GS** (OWNER 09/12/2569; supersedes PR #41 title only). `index.html > syncPageIdentity()` ใช้ `page.dashboardCourse.GR` / `.GS` และ title ของแท็บ browser ใช้ `page.documentTitle.GR` / `.GS`, อยู่ใน `assets/ooe-i18n.js`. English: `Non-Plan GR Course Dashboard`, `Sunday-Plan GS Course Dashboard`. HTML fallback ของหน้า GR ต้องเป็นชื่อใหม่ด้วย
+- หัว GR ตามคำสั่ง OWNER ล่าสุด: **Dashboard รายวิชานอกแผน GR**; หัว GS: **Dashboard รายวิชารอบแผนวันอาทิตย์ GS** (OWNER 09/12/2569; supersedes PR #41 title only). `index.html > syncPageIdentity()` ใช้ `page.dashboardCourse.GR` / `.GS` และ title ของแท็บ browser ใช้ `page.documentTitle.GR` / `.GS`, อยู่ใน `assets/ooe-i18n.js`. English: `Non-Plan GR Course Dashboard`, `Dashboard SuperReplacement Course GS`. HTML fallback ของหน้า GR ต้องเป็นชื่อใหม่ด้วย
 - Subtitle เดิม **ปีการศึกษา 2569 · ภาคการศึกษา 1** ห้ามแก้โดยไม่ได้รับคำสั่ง
 - **Reference date ทุกหน้าแสดง 01/12/2569** (EN **01/12/2026**) จาก `assets/ooe-i18n.js > REFERENCE_DATE = '2026-12-01'` และ fallback/page translation. เป็น **วันที่ OWNER กำหนดเอง** ไม่ใช่ timestamp การโหลด Source หรือวันที่ระบบปัจจุบัน. การเพิ่มข้อมูลใน Google Sheets ไม่เปลี่ยน label นี้อัตโนมัติ
 - เมื่อแก้ i18n ต้องตรวจ TH/EN และ bump asset `?v=` ในหน้า HTML ที่ใช้ไฟล์นั้นเพื่อป้องกัน Browser cache. ไม่แก้ `ai-tutor.html`/ `podcast.html` จากงาน Wording ของ GR/GS ถ้าไม่จำเป็น
@@ -2335,3 +2335,21 @@ Phase 1 **ยังไม่เดาชื่อภาษาอังกฤษ�
 - [GitHub Pages workflow #48230424992](https://github.com/donut204/ooe-dashboard-2569/actions/runs/48230424992) exact `head_sha=822840c3b24d556caca22906291f0071a23234b7` **completed/success**. Its `build`, `report-build-status`, and `deploy` jobs all **completed/success**. This confirms CI/Pages publication, not an authenticated visual browser E2E.
 - Ran **11/11 actual JavaScript regression assertions** in isolated V8 against the branch source: Thai/EN GS/GR H1 and browser title, all four unchanged GS section labels, date locale and Public CSV bindings, 3 pages' inline JS syntax, and unchanged GR filter/KPI source logic. Other modified test files syntax-checked; did not run full Node CLI test suite.
 - This docs-only follow-up commit advances `main` beyond the exact code merge SHA and triggers its own Pages run; next agent must distinguish the two SHAs.
+
+## 09/12/2569 — OWNER final GS bilingual naming and all four section headings (supersedes PR #50 wording)
+
+### Owner-approved visible wording
+- Thai GS H1/browser title remains **`Dashboard รายวิชารอบแผนวันอาทิตย์ GS`** (` | OOE 2569` in document.title); the English GS H1 is **exactly `Dashboard SuperReplacement Course GS`** (` | OOE 2026` in browser tab), superseding the historical `Sunday-Plan GS Course Dashboard` from PR #50.
+- Four GS section headings are now expanded (not left unchanged as in the PR #50 historical decision):
+  1. TH `ข้อมูลระดับ Profile รายวิชารอบแผนวันอาทิตย์ GS`; EN `Profile Summary — SuperReplacement Course GS`.
+  2. TH `ผลการตรวจแยกตามคณะ — รายวิชารอบแผนวันอาทิตย์ GS`; EN `Review Results by Faculty — SuperReplacement Course GS`.
+  3. TH `สัดส่วนความคืบหน้าของเนื้อหา — รายวิชารอบแผนวันอาทิตย์ GS`; EN `Content Progress Distribution — SuperReplacement Course GS`.
+  4. TH `รายละเอียดรายวิชารอบแผนวันอาทิตย์ GS 1/2569`; EN `SuperReplacement Course GS Details 1/2026`.
+- Keep **GR** H1 and its four original section headings unchanged; no change to AI Tutor/Podcast, GS KPI/Profile status and counts, course/Profile scoring, filters, faculty chart calculation, donut calculation, semester, published Google Sheets CSV, `REFERENCE_DATE='2026-12-01'`, source/auth/URL, DGA241 exception, responsive/layout.
+
+### Code, QA and release
+- Preflight current `main@868fd8ab4fcb3d880122a2bfa4cb032b88338439` and zero open PR. Handoff was read fully (2338 lines); relevant index GS render, i18n and regressions were inspected. Branch `chore/gs-superreplacement-labels-20261209`.
+- `assets/ooe-i18n.js`: change exactly the GS EN header/browser title; add **GS-specific** `chart.title.GS`, `donut.title.GS`, `detail.title.GS` TH/EN keys while preserving shared/default keys used by GR.
+- `index.html`: update GS-only static Profile summary/ARIA fallback and `GS_WORDING.th/en.heading`. For chart/donut/detail choose GS-specific keys **only if** `activeType==='GS'`, else retain generic GR template and formatting. Cache-bust index shared i18n import to `?v=20261209-gs-superreplacement-v2` (AI/Podcast i18n URLs unchanged).
+- `tests/ooe-grgs-dashboard-title.test.js` now verifies exactly approved TH/EN header/browser title and 4 section headings plus GR untouched; update cache expectations in reference-date/profile-count/source-summary regression tests. Source of truth, KPI logic, GR and DGA241 unchanged.
+- Reconcile scoped diff and actual JS tests, inspect `main` after merge, verify Pages exact code SHA `completed/success`, record post-deploy evidence. An authenticated browser visual E2E cannot be claimed from CI alone.

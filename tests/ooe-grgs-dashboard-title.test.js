@@ -45,13 +45,13 @@ test("switching to English uses translated GR/GS labels and tab titles",()=>{
    title:"Non-Plan GR Course Dashboard | OOE 2026"
  });
  assert.deepEqual(actualHeading("GS"),{
-   heading:"Sunday-Plan GS Course Dashboard",
-   title:"Sunday-Plan GS Course Dashboard | OOE 2026"
+   heading:"Dashboard SuperReplacement Course GS",
+   title:"Dashboard SuperReplacement Course GS | OOE 2026"
  });
 });
 test("HTML fallback is new GR title and i18n cache tag changes",()=>{
  assert.match(html,/<h1 id="pageTitle">Dashboard รายวิชานอกแผน GR<\/h1>/);
- assert.match(html,/assets\/ooe-i18n\.js\?v=20261209-gs-sunday-plan-v1/);
+ assert.match(html,/assets\/ooe-i18n\.js\?v=20261209-gs-superreplacement-v2/);
  assert.doesNotMatch(html,/<h1 id="pageTitle">Dashboard รายวิชา GR<\/h1>/);
  assert.match(inline,/syncPageIdentity\(\)/);
 });
@@ -65,15 +65,31 @@ test("scope remains title-only: published CSV, KPI, filter and GR/GS view logic 
  assert.doesNotThrow(()=>new Function(langSrc));
 });
 
-// OWNER keeps the four GS section headings exactly as displayed; only the top banner changes.
-test("GS section labels remain unchanged across both languages",()=>{
+// OWNER 09/12/2569: GS headings use Sunday-plan wording in TH and SuperReplacement in EN.
+test("all four GS section labels follow the new approved wording in both languages",()=>{
  i18n.setLanguage("th",{persist:false,updateQuery:false});
- assert.match(html,/ข้อมูลระดับ Profile — GS/);
- assert.equal(i18n.t("chart.title",{type:"GS"}),"ผลการตรวจแยกตามคณะ — GS");
- assert.equal(i18n.t("donut.title",{type:"GS"}),"สัดส่วนความคืบหน้าของเนื้อหา — GS");
- assert.equal(i18n.t("detail.title",{type:"GS",semester:i18n.t("table.semesterValue")}),"รายละเอียดรายวิชา GS 1/2569");
+ assert.match(html,/id="gsProfileHeading">ข้อมูลระดับ Profile รายวิชารอบแผนวันอาทิตย์ GS<\/strong>/);
+ assert.match(html,/aria-label="ข้อมูลระดับ Profile รายวิชารอบแผนวันอาทิตย์ GS"/);
+ assert.match(inline,/th:\{heading:'ข้อมูลระดับ Profile รายวิชารอบแผนวันอาทิตย์ GS'/);
+ assert.equal(i18n.t("chart.title.GS"),"ผลการตรวจแยกตามคณะ — รายวิชารอบแผนวันอาทิตย์ GS");
+ assert.equal(i18n.t("donut.title.GS"),"สัดส่วนความคืบหน้าของเนื้อหา — รายวิชารอบแผนวันอาทิตย์ GS");
+ assert.equal(i18n.t("detail.title.GS",{semester:i18n.t("table.semesterValue")}),"รายละเอียดรายวิชารอบแผนวันอาทิตย์ GS 1/2569");
  i18n.setLanguage("en",{persist:false,updateQuery:false});
- assert.equal(i18n.t("chart.title",{type:"GS"}),"Review Results by Faculty — GS");
- assert.equal(i18n.t("donut.title",{type:"GS"}),"Content Progress Distribution — GS");
- assert.equal(i18n.t("detail.title",{type:"GS",semester:i18n.t("table.semesterValue")}),"GS Course Details 1/2026");
+ assert.match(inline,/en:\{heading:'Profile Summary — SuperReplacement Course GS'/);
+ assert.equal(i18n.t("chart.title.GS"),"Review Results by Faculty — SuperReplacement Course GS");
+ assert.equal(i18n.t("donut.title.GS"),"Content Progress Distribution — SuperReplacement Course GS");
+ assert.equal(i18n.t("detail.title.GS",{semester:i18n.t("table.semesterValue")}),"SuperReplacement Course GS Details 1/2026");
+});
+test("GS-only rendering uses specific translation keys while GR retains generic headings",()=>{
+ assert.match(inline,/activeType==='GS'\?t\('chart.title.GS'\):t\('chart.title',\{type:activeType\}\)/);
+ assert.match(inline,/activeType==='GS'\?t\('donut.title.GS'\):t\('donut.title',\{type:activeType\}\)/);
+ assert.match(inline,/activeType==='GS'\?t\('detail.title.GS',\{semester:t\('table.semesterValue'\)\}\):t\('detail.title',\{type:activeType,semester:t\('table.semesterValue'\)\}\)/);
+ i18n.setLanguage("th",{persist:false,updateQuery:false});
+ assert.equal(i18n.t("chart.title",{type:"GR"}),"ผลการตรวจแยกตามคณะ — GR");
+ assert.equal(i18n.t("donut.title",{type:"GR"}),"สัดส่วนความคืบหน้าของเนื้อหา — GR");
+ assert.equal(i18n.t("detail.title",{type:"GR",semester:i18n.t("table.semesterValue")}),"รายละเอียดรายวิชา GR 1/2569");
+ i18n.setLanguage("en",{persist:false,updateQuery:false});
+ assert.equal(i18n.t("chart.title",{type:"GR"}),"Review Results by Faculty — GR");
+ assert.equal(i18n.t("donut.title",{type:"GR"}),"Content Progress Distribution — GR");
+ assert.equal(i18n.t("detail.title",{type:"GR",semester:i18n.t("table.semesterValue")}),"GR Course Details 1/2026");
 });
