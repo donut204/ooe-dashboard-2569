@@ -4,11 +4,15 @@
   const loginPage = "login.html";
   const tokenKey = cfg.storageKey || "ooe_google_credential";
   const loginSkipKey = "ooe_skip_auto_login_once";
-  const maxWaitMs = 8000;
-  const refreshLeewaySeconds = 90;
+  const maxWaitMs = 12000;
+  const refreshLeewaySeconds = 600;
+  const retryDelayMs = 120000;
   let refreshJob = null;
   let refreshTimer = null;
   let loginStarted = false;
+  let recoveryJob = null;
+  let overlayPending = false;
+  let signedOut = false;
 
   function decodeJwt(token) {
     try {
@@ -74,6 +78,9 @@
     if (el) el.textContent = user.email || "";
   }
   function enterDashboard(user) {
+    if (signedOut) return;
+    const overlay = document.getElementById("ooeSessionRecovery");
+    if (overlay) overlay.remove();
     document.documentElement.classList.remove("auth-check");
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", () => renderUser(user), { once: true });
@@ -105,6 +112,8 @@
     });
   }
   function renewCredential() {
+    // Google One Tap/FedCM does not reliably renew credentials in hidden tabs.
+    if (signedOut || document.visibilityState === "hidden") return Promise.resolve(null);
     if (refreshJob) return refreshJob;
     refreshJob = (async () => {
       if (!isConfigured()) return null;
@@ -142,35 +151,166 @@
     })().finally(() => { refreshJob = null; });
     return refreshJob;
   }
+  // An expired Google ID token is never accepted. This dialog preserves the open
+  // Dashboard URL and filters while the user obtains a fresh Google credential.
+  function showRecoveryOverlay(message) {
+    if (getUser() || signedOut) return null;
+    if (!document.body) {
+      if (!overlayPending) {
+        overlayPending = true;
+        document.addEventListener("DOMContentLoaded", () => {
+          overlayPending = false;
+          showRecoveryOverlay(message);
+        }, { once: true });
+      }
+      return null;
+    }
+    let overlay = document.getElementById("ooeSessionRecovery");
+    if (!overlay) {
+      overlay = document.createElement("div");
+      overlay.id = "ooeSessionRecovery";
+      overlay.setAttribute("role", "dialog");
+      overlay.setAttribute("aria-modal", "true");
+      overlay.setAttribute("aria-label", "ยืนยันการเข้าสู่ระบบ");
+      overlay.style.cssText = "position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:20px;background:#f3f6fb;color:#102a43;font:15px 'Noto Sans Thai',Tahoma,Arial,sans-serif;";
+      const panel = document.createElement("div");
+      panel.style.cssText = "width:min(420px,100%);padding:32px 24px;text-align:center;background:#fff;border:1px solid #d9e2ec;border-radius:18px;box-shadow:0 20px 50px rgba(16,42,67,.16);";
+      const heading = document.createElement("h2");
+      heading.textContent = "OOE Dashboard 2569";
+      heading.style.cssText = "margin:0 0 12px;font-size:22px;";
+      const info = document.createElement("p");
+      info.id = "ooeSessionRecoveryMessage";
+      info.style.cssText = "margin:0 0 20px;line-height:1.65;color:#526b85;";
+      const googleButton = document.createElement("div");
+      googleButton.id = "ooeSessionRecoveryGoogle";
+      googleButton.style.cssText = "display:flex;justify-content:center;min-height:44px;";
+      const fallback = document.createElement("a");
+      fallback.href = loginUrl();
+      fallback.textContent = "เปิดหน้าเข้าสู่ระบบ";
+      fallback.style.cssText = "display:inline-block;margin-top:16px;color:#245dcc;font-size:13px;";
+      panel.appendChild(heading);
+      panel.appendChild(info);
+      panel.appendChild(googleButton);
+      panel.appendChild(fallback);
+      overlay.appendChild(panel);
+      document.body.appendChild(overlay);
+    }
+    overlay.querySelector("#ooeSessionRecoveryMessage").textContent = message;
+    // Fully opaque blocking UI is removed only after validating a fresh token.
+    document.documentElement.classList.remove("auth-check");
+    return overlay;
+  }
+
+  async function offerInteractiveSignIn() {
+    const overlay = showRecoveryOverlay("Google ต้องการยืนยันตัวตนอีกครั้ง กรุณาเข้าสู่ระบบเพื่อใช้งานต่อในหน้าเดิม");
+    if (!overlay) {
+      if (!getUser() && !signedOut) {
+        document.addEventListener("DOMContentLoaded", offerInteractiveSignIn, { once: true });
+      }
+      return;
+    }
+    const host = overlay.querySelector("#ooeSessionRecoveryGoogle");
+    if (!host || host.dataset.ready) return;
+    host.dataset.ready = "loading";
+    try {
+      const id = await loadGIS();
+      const current = getUser();
+      if (current) { enterDashboard(current); return; }
+      if (signedOut) return;
+      id.initialize({
+        client_id: cfg.googleClientId,
+        hd: cfg.allowedDomain,
+        auto_select: false,
+        cancel_on_tap_outside: true,
+        callback: response => {
+          const user = validateCredential(response?.credential);
+          if (!user || signedOut) {
+            overlay.querySelector("#ooeSessionRecoveryMessage").textContent =
+              "กรุณาใช้บัญชี Google Workspace @" + cfg.allowedDomain;
+            return;
+          }
+          saveCredential(response.credential);
+          enterDashboard(user);
+        }
+      });
+      id.renderButton(host, {
+        type: "standard", theme: "outline", size: "large",
+        text: "signin_with", shape: "pill", width: 280
+      });
+      host.dataset.ready = "ready";
+    } catch (_) {
+      host.dataset.ready = "";
+      overlay.querySelector("#ooeSessionRecoveryMessage").textContent =
+        "ไม่สามารถเชื่อมต่อ Google Sign-In ได้ กรุณาใช้ลิงก์เข้าสู่ระบบด้านล่าง";
+    }
+  }
+
+  function recoverInPlace() {
+    if (signedOut || document.visibilityState === "hidden") return Promise.resolve(null);
+    if (recoveryJob) return recoveryJob;
+    showRecoveryOverlay("กำลังต่ออายุการเข้าสู่ระบบด้วย Google...");
+    recoveryJob = (async () => {
+      const renewed = await renewCredential();
+      if (signedOut) return null;
+      const active = renewed || getUser();
+      if (active) { enterDashboard(active); return active; }
+      await offerInteractiveSignIn();
+      return null;
+    })().finally(() => { recoveryJob = null; });
+    return recoveryJob;
+  }
+
+  function scheduleRetry(user) {
+    if (refreshTimer) clearTimeout(refreshTimer);
+    const remainingMs = Math.max(1000, Number(user.exp) * 1000 - Date.now());
+    refreshTimer = setTimeout(checkRenewal, Math.min(retryDelayMs, remainingMs));
+  }
+
+  async function checkRenewal() {
+    refreshTimer = null;
+    if (signedOut || document.visibilityState === "hidden") return;
+    const current = getUser();
+    if (!current) { await recoverInPlace(); return; }
+    const renewed = await renewCredential();
+    if (signedOut) return;
+    if (renewed) { enterDashboard(renewed); return; }
+    const stillValid = getUser();
+    // FedCM/One Tap may skip prompts; retry while the token is genuinely valid.
+    if (stillValid) scheduleRetry(stillValid);
+    else await recoverInPlace();
+  }
+
   function scheduleRenewal(user) {
     if (refreshTimer) clearTimeout(refreshTimer);
+    if (!user || signedOut) return;
     const ms = Math.max(1000, (Number(user.exp) - Math.floor(Date.now() / 1000) - refreshLeewaySeconds) * 1000);
-    // Timer may be throttled by browsers; pageshow/visibilitychange recheck on return.
-    refreshTimer = setTimeout(async () => {
-      const renewed = await renewCredential();
-      if (renewed) enterDashboard(renewed);
-      else if (!getUser()) redirectLogin();
-      else scheduleRenewal(getUser());
-    }, Math.min(ms, 2147483647));
+    refreshTimer = setTimeout(checkRenewal, Math.min(ms, 2147483647));
   }
+
   function requireAuth() {
     const user = getUser();
     if (user) {
       enterDashboard(user);
+    } else if (getCredential()) {
+      recoverInPlace();
     } else {
-      // Keep the dashboard concealed until Google has been given one recovery attempt.
-      renewCredential().then(recovered => recovered ? enterDashboard(recovered) : redirectLogin());
+      redirectLogin();
     }
     const checkOnResume = () => {
-      if (document.visibilityState === "hidden") return;
+      if (document.visibilityState === "hidden") {
+        // A background FedCM attempt is often blocked: never redirect in this state.
+        if (refreshTimer) clearTimeout(refreshTimer);
+        refreshTimer = null;
+        return;
+      }
       const active = getUser();
       if (!active) {
-        renewCredential().then(recovered => recovered ? enterDashboard(recovered) : redirectLogin());
+        if (getCredential()) recoverInPlace();
+        else redirectLogin();
       } else if (Number(active.exp) - Math.floor(Date.now() / 1000) <= refreshLeewaySeconds) {
-        renewCredential().then(recovered => {
-          if (recovered) enterDashboard(recovered);
-          else if (!getUser()) redirectLogin();
-        });
+        if (!refreshJob) checkRenewal();
+      } else {
+        scheduleRenewal(active);
       }
     };
     window.addEventListener("pageshow", checkOnResume);
@@ -192,6 +332,7 @@
     location.replace(dashboardUrl());
   }
   function logout() {
+    signedOut = true;
     clearCredential();
     if (refreshTimer) clearTimeout(refreshTimer);
     try { sessionStorage.setItem(loginSkipKey, "1"); } catch (_) {}
