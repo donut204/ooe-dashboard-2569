@@ -2416,3 +2416,16 @@ Phase 1 **ยังไม่เดาชื่อภาษาอังกฤษ�
 - [GitHub Pages workflow #48246252382](https://github.com/donut204/ooe-dashboard-2569/actions/runs/48246252382) exact `head_sha=aa125ee70fac38a9bcd7c0dfecf1b4418b19ce0a` finished **completed / success**; `build`, `report-build-status`, `deploy` all **completed / success**. This confirms publication-pipeline success, not an authenticated browser visual E2E.
 - **15/15 isolated JavaScript regressions passed** for bilingual page/section/nav titles, GS preserved, source-date/CSV and inline syntax. Other modified regression source files also syntax checked. Native Node full suite and authenticated browser/mobile visual check were not performed.
 - This documentation-only follow-up commit advances `main` beyond code SHA and triggers its own GitHub Pages run. Distinguish docs SHA from deployed code SHA on future work.
+
+## 09/12/2569 — OWNER makes GS/GR navigation labels identical on all four Dashboard pages
+
+### Issue, confirmed root cause and approved display values
+- OWNER confirmed that PR #53 fixed GS/GR navigation labels on GR/GS (`index.html`) but **not** AI Tutor and Podcast, which still showed `หน้า GS` / `หน้า GR`. Those pages use static HTML links and `assets/ooe-page-i18n.js` source-text translation, unlike `index.html` which uses shared i18n `data-i18n`.
+- Approved GS nav: TH `รายวิชารอบแผนวันอาทิตย์ GS`, EN `SuperReplacement Course GS`. Approved GR nav: TH `รายวิชานอกแผน GR`, EN `Replacement Course GR`. These must be the same on all GR, GS, AI Tutor, Podcast pages.
+- Preflight `main@ce889e7b87e3d151b6331ee148669ab6186eb961`, no open PR; inspected full latest Handoff (2419 lines), `index.html`, both AI/Podcast HTML shells, common/page i18n, and affected tests. Branch `fix/all-pages-gs-gr-nav-labels-20261209`.
+
+### Scope, verification and release
+- Update static navigation text **only** in `ai-tutor.html` and `podcast.html`; preserve `href=index.html#GS`, `href=index.html#GR`, AI/Podcast selected nav link and other hrefs. Update the exact Thai→English mappings in `assets/ooe-page-i18n.js`. Bump adapter JS URL on both HTML shells to `?v=20261209-nav-all-pages-v1` to prevent browser caching of old translations; shared i18n file and `index.html` unchanged.
+- Add desktop long-label multiline support and a 2-column mobile nav grid matching existing GR/GS behavior. Do **not** change source data/CSV gids, KPI, per-course/Profile grouping or scores, DGA241 exception, date `01/12/2569`, auth, controls or other page UI.
+- Add `tests/ooe-nav-all-pages.test.js` to verify all four pages' TH/EN nav values, links and active state, translation adapter mapping/TH-EN toggle contract, responsive rules, source/date and JS syntax. Update adapter-version assertion in `tests/ooe-reference-date-20261201.test.js`.
+- Compare scoped Git diff and run applicable JS regression callbacks, then create PR/merge and verify exact Pages SHA/status. A Pages CI success is not an authenticated visual browser E2E verification; document this limitation.
