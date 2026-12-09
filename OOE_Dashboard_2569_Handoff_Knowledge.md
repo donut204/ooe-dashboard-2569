@@ -3,7 +3,7 @@
 > **ACTIVE RULE (18/11/2569):** AI Tutor/Podcast CourseScore ใช้ MAX เฉพาะ Profile ที่เป็น `courseType` เดียวกันและกลุ่มผู้เรียนเดียวกัน; ถ้ามี instructor suffix ใน Course Profile ให้ถือเป็นกลุ่มผู้สอนแยก; เฉลี่ยคะแนนระหว่างกลุ่มผู้สอน แล้วเฉลี่ยระหว่าง `courseType` ที่ต่างกัน โดยยังเต็ม 1 คะแนนต่อ `faculty + courseCode`. **ข้อยกเว้น OWNER 30/11/2569:** DGA241 คณะดิจิทัลมีเดีย คู่ GN/GR (TL)-(TT) เดียวกันใช้ MAX ข้ามประเภทเฉพาะคู่ Profile ที่ยืนยันแล้ว. ดูรายละเอียดท้ายเอกสารหัวข้อ 18/11/2569 และ 30/11/2569; ข้อความเก่าเรื่อง AVERAGE ทุก Profile เป็นประวัติเดิมเท่านั้น
 
 > Living handoff note สำหรับส่งต่องาน กู้บริบท และใช้เป็นแหล่งอ้างอิงก่อนแก้ระบบ  
-> **อัปเดตล่าสุด: 01/12/2569**  
+> **อัปเดตล่าสุด: 09/12/2569**  
 > Repo: `donut204/ooe-dashboard-2569`
 
 ---
@@ -35,7 +35,7 @@
 | หน้า | Path / Module ที่ต้องอ่าน | ข้อมูลที่เผยแพร่ (Native Google Sheet → Public CSV) |
 |---|---|---|
 | GR — **Dashboard รายวิชานอกแผน GR** | `index.html#GR`, `assets/ooe-gr-course-view.js`, `assets/ooe-gs-course-view.js` | `GRGS_Public` (group = `GR`; gid `131857057`) |
-| GS — **Dashboard รายวิชา Fully Online GS** | `index.html#GS`, `assets/ooe-gs-course-view.js` | `GRGS_Public` (group = `GS`; gid เดียวกัน) |
+| GS — **Dashboard รายวิชารอบแผนวันอาทิตย์ GS** | `index.html#GS`, `assets/ooe-gs-course-view.js` | `GRGS_Public` (group = `GS`; gid เดียวกัน) |
 | AI Tutor | `ai-tutor.html`, `assets/ooe-course-score.js`, `assets/ooe-profile-view.js` | `AI_Tutor_Public` (gid `223035731`) |
 | Podcast | `podcast.html`, `assets/ooe-course-score.js`, `assets/ooe-profile-view.js` | `Podcast_Public` (gid `149082930`) |
 | TH/EN, date | `assets/ooe-i18n.js`, `assets/ooe-page-i18n.js` | Date label เป็น metadata owner-controlled ไม่ใช่ update timestamp |
@@ -101,7 +101,7 @@ Native spreadsheet ที่ตรวจจริง: `Report691_18_11_2569` —
 
 ### 0.7 Header, คำศัพท์, ภาษา และวันที่
 
-- หัว GR ตามคำสั่ง OWNER ล่าสุด: **Dashboard รายวิชานอกแผน GR**; หัว GS: **Dashboard รายวิชา Fully Online GS** (PR #41). `index.html > syncPageIdentity()` ใช้ `page.dashboardCourse.GR` / `.GS` และ title ของแท็บ browser ใช้ `page.documentTitle.GR` / `.GS`, อยู่ใน `assets/ooe-i18n.js`. English: `Non-Plan GR Course Dashboard`, `Fully Online GS Course Dashboard`. HTML fallback ของหน้า GR ต้องเป็นชื่อใหม่ด้วย
+- หัว GR ตามคำสั่ง OWNER ล่าสุด: **Dashboard รายวิชานอกแผน GR**; หัว GS: **Dashboard รายวิชารอบแผนวันอาทิตย์ GS** (OWNER 09/12/2569; supersedes PR #41 title only). `index.html > syncPageIdentity()` ใช้ `page.dashboardCourse.GR` / `.GS` และ title ของแท็บ browser ใช้ `page.documentTitle.GR` / `.GS`, อยู่ใน `assets/ooe-i18n.js`. English: `Non-Plan GR Course Dashboard`, `Sunday-Plan GS Course Dashboard`. HTML fallback ของหน้า GR ต้องเป็นชื่อใหม่ด้วย
 - Subtitle เดิม **ปีการศึกษา 2569 · ภาคการศึกษา 1** ห้ามแก้โดยไม่ได้รับคำสั่ง
 - **Reference date ทุกหน้าแสดง 01/12/2569** (EN **01/12/2026**) จาก `assets/ooe-i18n.js > REFERENCE_DATE = '2026-12-01'` และ fallback/page translation. เป็น **วันที่ OWNER กำหนดเอง** ไม่ใช่ timestamp การโหลด Source หรือวันที่ระบบปัจจุบัน. การเพิ่มข้อมูลใน Google Sheets ไม่เปลี่ยน label นี้อัตโนมัติ
 - เมื่อแก้ i18n ต้องตรวจ TH/EN และ bump asset `?v=` ในหน้า HTML ที่ใช้ไฟล์นั้นเพื่อป้องกัน Browser cache. ไม่แก้ `ai-tutor.html`/ `podcast.html` จากงาน Wording ของ GR/GS ถ้าไม่จำเป็น
@@ -2316,3 +2316,16 @@ Phase 1 **ยังไม่เดาชื่อภาษาอังกฤษ�
 - [GitHub Pages workflow #46812415178](https://github.com/donut204/ooe-dashboard-2569/actions/runs/46812415178) had `head_sha=202de720f27f326300def51e86022bf4b21a6238` and finished **completed / success**. Jobs `build`, `deploy`, and `report-build-status` all **completed / success**. This is evidence of publication pipeline success, **not authenticated visual browser E2E**.
 - Date-specific tests in isolated JavaScript runtime: Thai `01/12/2569`, English `01/12/2026`, exact EN source label `Data as of 01/12/2026`; all active inline JS and both i18n assets syntactically valid, test sources syntactically parsed, original source CSV gid bindings and DGA241 score-helper version preserved. Did not run full native Node test suite or authenticated browser visual/mobile E2E.
 - This docs-only post-release commit advances `main` beyond the deployed code merge SHA and triggers a separate GitHub Pages workflow. Verify exact SHA and status separately if required; do not confuse docs SHA with the code merge SHA.
+
+## 09/12/2569 — OWNER renames GS dashboard to Sunday-plan courses (heading only)
+
+### Approved wording and scope
+- OWNER requested **GS H1 to display exactly `Dashboard รายวิชารอบแผนวันอาทิตย์ GS`** instead of `Dashboard รายวิชา Fully Online GS`. The same wording applies to GS browser-tab/document title (with existing ` | OOE 2569` suffix). English translation is `Sunday-Plan GS Course Dashboard` (with ` | OOE 2026` suffix in the tab). This supersedes historical PR #41 GS-title text only.
+- OWNER also listed four current GS section headings for context; they already match the requested text and stay **unchanged**: `ข้อมูลระดับ Profile — GS`, `ผลการตรวจแยกตามคณะ — GS`, `สัดส่วนความคืบหน้าของเนื้อหา — GS`, and `รายละเอียดรายวิชา GS 1/2569`.
+- **GR heading** remains `Dashboard รายวิชานอกแผน GR`. Retain all course/Profile KPI counts, statuses, GS Profile summary, filters, charts, data-source sheet/CSV/gid, DGA241 AI Tutor/Podcast exception, manual source-reference date `01/12/2569`, semester, auth, layout and accessibility. No Google Sheets writes.
+
+### Implementation and tests
+- Preflight: `main@9a9b973beeda8025e043d7d0e61095db68480c3f`, no open PR, canonical Handoff read (2319 lines), examined `index.html` dynamic `syncPageIdentity()`, `assets/ooe-i18n.js` and related tests. Branch `chore/gs-sunday-plan-title-20261209`.
+- Change the two GS keys `page.dashboardCourse.GS` and `page.documentTitle.GS` in both Thai and English in `assets/ooe-i18n.js`; retain all GR keys unchanged. `index.html` loads the updated shared file through `?v=20261209-gs-sunday-plan-v1` to avoid a stale browser cache. AI Tutor/Podcast HTML pages require no changes.
+- Update `tests/ooe-grgs-dashboard-title.test.js` for TH/EN GS header+browser-title, GR unchanged, four unchanged GS section labels, source/KPI logic, syntax. Update expected `index.html` cache tag in three dependent tests while AI Tutor/Podcast retain existing `20261201-reference-date-v1` i18n tag.
+- Check locale-aware GS/GR title switches, scoped diff, no source/KPI/date/other UI regressions. Do not claim authenticated visual browser E2E unless performed; verify exact PR/merge and Pages status separately.
