@@ -39,21 +39,21 @@ test("page translation adapter has exact English mappings and preserves Thai ori
 });
 test("AI Tutor and Podcast mobile menus fit long names and bypass stale adapter cache",()=>{
  for(const html of [ai,podcast]){
-  assert.match(html,/assets\/ooe-page-i18n\.js\?v=20261209-nav-all-pages-v1/);
+  assert.match(html,/assets\/ooe-page-i18n\.js\?v=20261210-reference-date-v1/);
   assert.match(html,/\.page-tabs \.tab\{min-width:0;height:auto;min-height:42px/);
   assert.match(html,/@media\(max-width:650px\)\{\.page-tabs\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}/);
   assert.match(html,/\.page-tabs \.tab\{width:100%;min-width:0;min-height:48px/);
  }
 });
-test("all data sources, manual reference date, score helper and inline scripts remain unchanged",()=>{
+test("all data sources and score helpers remain unchanged while reference date is updated",()=>{
  for(const [html,gid] of [[index,"131857057"],[ai,"223035731"],[podcast,"149082930"]]){
   assert.ok(html.includes("gid="+gid+"&single=true&output=csv"));
-  assert.match(html,/ข้อมูลอ้างอิง ณ วันที่ 01\/12\/2569/);
+  assert.match(html,/ข้อมูลอ้างอิง ณ วันที่ 10\/12\/2569/);
   for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)){
    if(m[1].trim())assert.doesNotThrow(()=>new Function(m[1]));
   }
  }
- assert.match(core,/const REFERENCE_DATE='2026-12-01'/);
+ assert.match(core,/const REFERENCE_DATE='2026-12-10'/);
  assert.match(ai,/assets\/ooe-course-score\.js\?v=20261130-dga241-shared-v1/);
  assert.match(podcast,/assets\/ooe-course-score\.js\?v=20261130-dga241-shared-v1/);
  assert.doesNotThrow(()=>new Function(adapter));
