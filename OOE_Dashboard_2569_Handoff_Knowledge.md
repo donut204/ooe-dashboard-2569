@@ -2532,3 +2532,30 @@ Phase 1 **ยังไม่เดาชื่อภาษาอังกฤษ�
 
 ### Final release note
 - Production code has been merged to `main`; do not report live Pages visual acceptance as complete until the post-publish browser check is performed.
+## 10/12/2569 — Dashboard reference date updated to 10/12/2569 (PR #59)
+
+### Owner request and scope
+- OWNER requested via GitHub connector: change the reference-date label on every Dashboard page to **10/12/2569**.
+- The Dashboard pages are GR/GS (`index.html`), AI Tutor (`ai-tutor.html`) and Podcast (`podcast.html`). GR and GS share one HTML page. Login has no reference-date label and was not changed.
+- This is a display/reference-date update only. It does not itself refresh Google Sheets/CSV records or assert that source records were updated on 10 December.
+
+### Implementation on branch / PR
+- Branch: `fix/reference-date-20261210`, based on `main@843e9bde0d35bae53b4b5c23054c191721cfc39f`.
+- PR #59: https://github.com/donut204/ooe-dashboard-2569/pull/59 — Draft, open, not merged.
+- Shared `assets/ooe-i18n.js` reference date changed from `2026-12-01` to `2026-12-10`. Its formatter displays Thai Buddhist year as `10/12/2569` and English Gregorian year as `10/12/2026`.
+- HTML fallback labels changed on GR/GS, AI Tutor and Podcast to `ข้อมูลอ้างอิง ณ วันที่ 10/12/2569`.
+- `assets/ooe-page-i18n.js` now maps the new Thai label to `Data as of 10/12/2026`.
+- Cache-busting versions were updated for both shared i18n assets on every applicable page.
+- Renamed `tests/ooe-reference-date-20261201.test.js` to `tests/ooe-reference-date-20261210.test.js`; updated the reference-date regression assertions and `tests/ooe-nav-all-pages.test.js`.
+
+### Explicitly unchanged
+- Google Sheets/CSV sources and source GIDs remain unchanged (GR/GS: `131857057`; AI Tutor: `223035731`; Podcast: `149082930`).
+- KPI formulas, counts, course/Profile scoring rules, filter logic, pagination, authentication and other business logic were not changed.
+
+### Verification and limitations
+- V8 execution of the actual shared i18n source returned Thai `10/12/2569` and English `10/12/2026`.
+- The actual AI Tutor/Podcast translation dictionary maps `ข้อมูลอ้างอิง ณ วันที่ 10/12/2569` to `Data as of 10/12/2026`.
+- Updated shared JavaScript and regression test sources passed V8 syntax parsing; inline scripts in all three Dashboard HTML pages passed syntax parsing.
+- Contract checks confirmed all three pages contain the new Thai fallback and no longer contain the old `01/12/2569` label; CSV GIDs were verified unchanged.
+- Native `node --test`, live GitHub Pages deployment verification and authenticated browser visual checks have not yet been run.
+- PR #59 is still Draft and Production remains unchanged. Do not merge/deploy until OWNER explicitly approves release. After approval, verify the GitHub Pages deployment and hard-refresh the three Dashboard pages in Thai and English.
