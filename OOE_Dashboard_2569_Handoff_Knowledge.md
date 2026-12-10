@@ -2506,3 +2506,29 @@ Phase 1 **ยังไม่เดาชื่อภาษาอังกฤษ�
 - `git diff` equivalent via GitHub compare shows exactly seven intended files changed before this Handoff update: three Dashboard HTML shells, Login, two new mobile assets and one new test file. No business-logic modules or data sources changed.
 - **Not yet performed:** native `node --test` execution, real authenticated Chrome/Safari mobile visual E2E, screenshot review at 320/375/390/430/768/1024/1440px, live keyboard/screen-reader checks, and a post-deploy Production check. Do not describe the work as fully visually accepted until these are done.
 - Next step: complete live Browser visual QA at the listed viewport widths (TH/EN, GR/GS Course/Profile views, AI Tutor/Podcast Course/Profile views, collapsed/expanded filters, tree expansion, evidence/advice/criteria modals, Login). Fix any confirmed layout defects, rerun the regression suite, update this Handoff and PR #58. Only then request OWNER approval to merge; until that approval, keep `main` and Production untouched.
+## 10/12/2569 — Mobile UX Production release: PR #58 merged
+
+### Owner approval and merge
+- OWNER explicitly instructed: “เอาขึ้น pro เลย” on 10/12/2569; treated as GO to merge and publish the Mobile UX work.
+- PR #58 `feat(mobile): add mobile-first responsive UX across OOE Dashboard` was changed from Draft to Ready and successfully squash-merged.
+- Merge commit / current `main` at release verification: `59c807c1993ed1d230219eafb5ecebe8ff77fb7b`.
+- PR: https://github.com/donut204/ooe-dashboard-2569/pull/58 (closed, merged).
+
+### Production source verification
+- Repository README confirms production is GitHub Pages at `https://donut204.github.io/ooe-dashboard-2569/`, sourced from the repository's published branch.
+- Verified `main` now contains `assets/ooe-mobile-ux.css` and `assets/ooe-mobile-cards.js`; `index.html` imports both with cache key `20261210-mobile-ux-v1`. The AI Tutor and Podcast pages also received the shared imports in PR #58.
+- No custom `.github/workflows` files existed in the repository at merge time; publication relies on GitHub Pages branch publishing rather than a repo-authored Actions workflow.
+- The source branch is now `main`; the previous `feat/mobile-ux-audit-all-pages-20261210` work is merged, not a separate production candidate.
+
+### Scope and data safety
+- Changes published: shared mobile CSS + JS presentation layer for GR/GS, AI Tutor and Podcast; small-phone Login layout; regression test file.
+- No Google Sheets/CSV source, source GID, KPI formula, course/Profile scoring rule, filter logic, pagination logic, reference date `01/12/2569`, auth.js or OAuth configuration was changed.
+
+### QA / deployment status — be precise
+- 9/9 isolated V8 regression contract groups passed before merge. Inline JavaScript in all four pages, the new helper and the test file passed syntax parsing; CSS brace balance passed.
+- Native `node --test` and authenticated real-browser mobile visual E2E were not performed. The execution environment could not resolve GitHub from the local shell; the Browser connector only exposed read-only tabs. The web reader could not fetch the GitHub Pages host after merge.
+- GitHub connector verification confirmed PR #58 merged, `main` advanced to `59c807c...`, and the raw `main` HTML/CSS/JS source contains the new imports/assets. This proves the Production source was updated; it does **not** independently prove GitHub Pages has finished propagating or visually verify the rendered mobile layout.
+- Follow-up owner check: hard-refresh `https://donut204.github.io/ooe-dashboard-2569/` (Ctrl+F5) and inspect mobile/desktop. Complete visual checks at 320/375/390/430/768/1024/1440px and TH/EN, including filter expand/collapse, GR/GS Course/Profile, AI Tutor/Podcast Course/Profile, tree expansion and modals. If a layout defect appears, fix on a new branch/PR and preserve current production until verified.
+
+### Final release note
+- Production code has been merged to `main`; do not report live Pages visual acceptance as complete until the post-publish browser check is performed.
