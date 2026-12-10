@@ -2479,3 +2479,30 @@ Phase 1 **ยังไม่เดาชื่อภาษาอังกฤษ�
 - **10/10 isolated JavaScript lifecycle tests PASS** after the final branch update, including single GIS initialization, One Tap + in-page button callback sharing, fresh credential recovery preserving current Dashboard, login `next` navigation, hidden-tab recovery, invalid audience, explicit logout, and source/date/cache contracts. Static assertion confirms exactly one `.initialize()` call in `auth.js`.
 - OWNER screenshot was reviewed. The concrete defect was repeated `google.accounts.id.initialize()` in the same page; official Google JS API docs say initialization should occur once and later calls reset the config. The current fix uses one memoized initialization and a single callback shared by One Tap and button.
 - **Still requires live owner verification:** click the Google account button on the recovery overlay in Chrome once. Mocked GIS/DOM tests and Pages deployment cannot prove the live Google popup/FedCM credential callback. Google may require explicit user action; do not promise silent auto-login. If the button still fails, collect Console/Network errors only; never share credentials, cookies, or ID tokens.
+
+## 10/12/2569 — OWNER authorizes isolated Mobile UX improvements across all four Dashboard pages
+
+### Requirement and release-safety decision
+- OWNER approved implementation of the Mobile UX Audit recommendations for GR, GS, AI Tutor, Podcast and Login. The approved goal is not merely responsive rendering: phone users should be able to filter, review course/Profile details and open evidence without forcing wide-table horizontal scrolling.
+- Work is isolated on branch `feat/mobile-ux-audit-all-pages-20261210`, based on the freshly verified `main@9cefbbb8064161dfdea2eeaeebce5e416b4b4292`. PR #58 is Draft: https://github.com/donut204/ooe-dashboard-2569/pull/58.
+- **Do not merge or deploy from this handoff entry.** The branch is not part of `main`; no GitHub Pages deployment was triggered. Existing Production remains on the unchanged `main` branch until OWNER approves a later merge/release.
+- Repository tree inspection found no `AGENTS.md`; this canonical Handoff was read before implementation. No Google Sheets or CSV source was edited.
+
+### Implementation on the Draft PR
+- Added `assets/ooe-mobile-ux.css`, loaded after the existing styles on `index.html`, `ai-tutor.html` and `podcast.html`. The new rules are scoped to tablet/mobile breakpoints; desktop layout is intentionally left unchanged.
+- Added `assets/ooe-mobile-cards.js`: it wraps existing filter controls in an accessible phone-only collapsible group, shows an active-filter count, derives card labels from the live translated table headers, and observes table rerenders/language changes. Existing filter controls, row markup, event handlers and source data remain the source of truth.
+- On phones, KPI and Profile Summary grids use compact two-column layouts; the final odd KPI/Profile card spans the row where appropriate. GR/GS and AI Tutor/Podcast tables become labelled cards, including course-group rows, Profile child rows and flat Profile View rows. Faculty group headings and empty/loading states are retained.
+- Primary phone controls are sized to at least 44px where applicable (filter inputs/actions, profile-count Done, GS view switch, language buttons, tree toggles, advice buttons, pager buttons and table links).
+- `login.html` receives an additional <=360px layout adjustment and horizontal-overflow guard. Existing Google Sign-In/auth imports remain unchanged.
+- Added `tests/ooe-mobile-ux.test.js` to guard stylesheet/helper imports, filter control identity, dynamic translated table labels, all row types, mobile KPI/Profile layouts, touch targets, Login layout, source gids/date/scoring/auth imports and inline-script syntax.
+
+### Guardrails — explicitly unchanged
+- No changes to KPI calculations, course/Profile counts, GR/GS status rules, AI Tutor/Podcast CourseScore/ProfileScore, DGA241 exception, filter logic, pagination, published CSV gids, Google Sheets, reference date `01/12/2569`, `auth.js`, OAuth configuration or authentication behavior.
+- Only the three Dashboard HTML shells add the shared presentation assets; Login CSS is adjusted independently. Existing data/business-logic helper files are untouched.
+
+### QA performed and remaining
+- **9/9 isolated V8 regression contract groups PASS** against the branch: page asset order, retained filter IDs, translated table-label/mutation-observer contract, all table row types, KPI/Profile layouts, >=44px touch-target contracts, Login <=360px contract, source/date/scoring/auth invariants, and JavaScript syntax/CSS brace checks.
+- Inline scripts in `index.html`, `ai-tutor.html`, `podcast.html`, `login.html`, plus `assets/ooe-mobile-cards.js` and the new Node test file passed V8 syntax parsing. CSS brace balance passed.
+- `git diff` equivalent via GitHub compare shows exactly seven intended files changed before this Handoff update: three Dashboard HTML shells, Login, two new mobile assets and one new test file. No business-logic modules or data sources changed.
+- **Not yet performed:** native `node --test` execution, real authenticated Chrome/Safari mobile visual E2E, screenshot review at 320/375/390/430/768/1024/1440px, live keyboard/screen-reader checks, and a post-deploy Production check. Do not describe the work as fully visually accepted until these are done.
+- Next step: complete live Browser visual QA at the listed viewport widths (TH/EN, GR/GS Course/Profile views, AI Tutor/Podcast Course/Profile views, collapsed/expanded filters, tree expansion, evidence/advice/criteria modals, Login). Fix any confirmed layout defects, rerun the regression suite, update this Handoff and PR #58. Only then request OWNER approval to merge; until that approval, keep `main` and Production untouched.
