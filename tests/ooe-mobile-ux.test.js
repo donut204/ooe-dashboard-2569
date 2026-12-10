@@ -74,7 +74,10 @@ test("mobile primary touch targets are at least 44px",()=>{
   assert.match(mobileCss,/\.tree-toggle,\.gs-tree-toggle\{[\s\S]*?width:44px!important/);
   assert.match(mobileCss,/\.advice-btn\{width:44px!important;height:44px!important/);
   assert.match(mobileCss,/\.pager-controls button\{min-height:44px\}/);
-  assert.match(mobileCss,/\.lang-switch \.lang-btn\{min-height:44px;height:44px;min-width:44px\}/);\n  assert.match(mobileCss,/\.profile-count-filter \.pcf-done\{min-height:44px;height:44px\}/);\n  assert.match(mobileCss,/\.gs-mode\{min-height:44px;height:auto\}/);\n  assert.match(mobileCss,/\.filters \.field select,\.filters \.field input\{[^}]*height:44px/);
+  assert.match(mobileCss,/\.lang-switch \.lang-btn\{min-height:44px;height:44px;min-width:44px\}/);
+  assert.match(mobileCss,/\.profile-count-filter \.pcf-done\{min-height:44px;height:44px\}/);
+  assert.match(mobileCss,/\.gs-mode\{min-height:44px;height:auto\}/);
+  assert.match(mobileCss,/\.filters \.field select,\.filters \.field input\{[^}]*height:44px/);
 });
 
 test("Login remains isolated and receives a compact small-phone layout",()=>{
