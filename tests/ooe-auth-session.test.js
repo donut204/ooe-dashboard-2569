@@ -115,9 +115,9 @@ function createHarness({
   const clearTimeoutFake = id => timers.delete(id);
   const FakeDate = { now: () => clock };
   new Function("window", "document", "location", "localStorage", "sessionStorage",
-    "setTimeout", "clearTimeout", "Date", "atob", source)(
+    "setTimeout", "clearTimeout", "Date", "atob", "URLSearchParams", source)(
       window, document, location, localStorage, sessionStorage, setTimeoutFake,
-      clearTimeoutFake, FakeDate, decode64
+      clearTimeoutFake, FakeDate, decode64, URLSearchParams
     );
   const flush = async () => { for (let i = 0; i < 12; i++) await Promise.resolve(); };
   return {
@@ -157,7 +157,7 @@ test("hidden tab cancels timers and does not redirect after a long absence", asy
   h.setVisibility("hidden");
   assert.equal(h.timers.size, 0);
   h.advance(4 * 3600 * 1000);
-  h.resume(); await h.flush();
+  h.setVisibility("visible"); await h.flush();
   assert.equal(h.stats.redirects.length, 0);
   assert.equal(h.stats.initializations, 1);
   assert.equal(h.auth.getUser(), null);
