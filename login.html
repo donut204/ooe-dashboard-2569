@@ -215,7 +215,7 @@ code{font-family:Consolas,monospace}
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
 @media(max-width:760px){
-  body{overflow:auto;padding:120px 16px 26px}
+  body{overflow:auto;overflow-x:clip;padding:120px 16px 26px}
   .login-layout{width:min(430px,100%)}
   .mascot-wrap{top:-104px;right:-38px;width:182px;height:182px}
   .mascot{width:182px;transform:rotate(6deg)}
@@ -227,6 +227,18 @@ code{font-family:Consolas,monospace}
   h1{font-size:25px}
   .mascot-wrap{top:-102px;right:-34px;width:168px;height:178px}
   .mascot{width:168px;transform:rotate(6deg)}
+}
+
+@media(max-width:360px){
+  body{min-height:100dvh;padding:98px 12px 20px;overflow-x:clip}
+  .login-layout{width:100%}
+  .card{padding:30px 18px 24px;border-radius:18px}
+  h1{font-size:22px;line-height:1.3}
+  .subtitle{font-size:13px}
+  .mascot-wrap{top:-90px;right:-28px;width:148px;height:158px}
+  .mascot{width:148px}
+  .hint{font-size:12px}
+  .footer{font-size:11px}
 }
 </style>
 <script src="auth-config.js"></script>
