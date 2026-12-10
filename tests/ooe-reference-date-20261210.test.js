@@ -8,34 +8,33 @@ const read=p=>fs.readFileSync(path.join(root,p),"utf8");
 const pages=["index.html","ai-tutor.html","podcast.html"];
 const i18n=read("assets/ooe-i18n.js");
 const pageI18n=read("assets/ooe-page-i18n.js");
-test("Shared reference date is 1 Dec 2026 with Buddhist/Gregorian conversion",()=>{
-  assert.match(i18n,/const REFERENCE_DATE='2026-12-01'/);
+test("Shared reference date is 10 Dec 2026 with Buddhist/Gregorian conversion",()=>{
+  assert.match(i18n,/const REFERENCE_DATE='2026-12-10'/);
   const global={location:{search:"",pathname:"/",hash:""},
     document:{documentElement:{lang:"th"}},
     localStorage:{getItem:()=>null,setItem:()=>{}}
   };
   new Function("window",i18n)(global);
-  assert.equal(global.OOEI18n.referenceDateISO,"2026-12-01");
-  assert.equal(global.OOEI18n.referenceDate(),"01/12/2569");
-  assert.equal(global.OOEI18n.t("source.referenceDate",{date:global.OOEI18n.referenceDate()}),"ข้อมูลอ้างอิง ณ วันที่ 01/12/2569");
+  assert.equal(global.OOEI18n.referenceDateISO,"2026-12-10");
+  assert.equal(global.OOEI18n.referenceDate(),"10/12/2569");
+  assert.equal(global.OOEI18n.t("source.referenceDate",{date:global.OOEI18n.referenceDate()}),"ข้อมูลอ้างอิง ณ วันที่ 10/12/2569");
   global.OOEI18n.setLanguage("en",{persist:false,updateQuery:false});
-  assert.equal(global.OOEI18n.referenceDate(),"01/12/2026");
-  assert.equal(global.OOEI18n.t("source.referenceDate",{date:global.OOEI18n.referenceDate()}),"Data as of 01/12/2026");
+  assert.equal(global.OOEI18n.referenceDate(),"10/12/2026");
+  assert.equal(global.OOEI18n.t("source.referenceDate",{date:global.OOEI18n.referenceDate()}),"Data as of 10/12/2026");
 });
-test("All 4 GR/GS/AI Tutor/Podcast pages have updated date fallback and cache-busting",()=>{
+test("All GR/GS, AI Tutor and Podcast pages use the current reference date and cache-busting",()=>{
   for(const file of pages){
     const page=read(file);
-    assert.match(page,/ข้อมูลอ้างอิง ณ วันที่ 01\/12\/2569/);
-    assert.match(page,file==="index.html"
-      ?/assets\/ooe-i18n\.js\?v=20261209-gr-replacement-v5/
-      :/assets\/ooe-i18n\.js\?v=20261201-reference-date-v1/);
+    assert.match(page,/ข้อมูลอ้างอิง ณ วันที่ 10\/12\/2569/);
+    assert.match(page,/assets\/ooe-i18n\.js\?v=20261210-reference-date-v2/);
+    assert.doesNotMatch(page,/ข้อมูลอ้างอิง ณ วันที่ 01\/12\/2569/);
     assert.doesNotMatch(page,/ข้อมูลอ้างอิง ณ วันที่ 16\/11\/2569/);
     assert.doesNotMatch(page,/20261116-reference-date/);
-    if(file!=="index.html")assert.match(page,/assets\/ooe-page-i18n\.js\?v=20261209-nav-all-pages-v1/);
+    if(file!=="index.html")assert.match(page,/assets\/ooe-page-i18n\.js\?v=20261210-reference-date-v1/);
   }
 });
 test("AI Tutor and Podcast translation adapter maps date, without stale source-date",()=>{
-  assert.match(pageI18n,/'ข้อมูลอ้างอิง ณ วันที่ 01\/12\/2569':'Data as of 01\/12\/2026'/);
+  assert.match(pageI18n,/'ข้อมูลอ้างอิง ณ วันที่ 10\/12\/2569':'Data as of 10\/12\/2026'/);
   assert.doesNotMatch(pageI18n,/ข้อมูลอ้างอิง ณ วันที่ 16\/11\/2569/);
   assert.doesNotMatch(pageI18n,/Data as of 16\/11\/2026/);
 });
