@@ -13,7 +13,6 @@
   let recoveryJob = null;
   let overlayPending = false;
   let signedOut = false;
-  let gisClient = null;
   let gisInitPromise = null;
   let gisMode = null;
   let pendingCredentialResolve = null;
@@ -133,10 +132,9 @@
         client_id: cfg.googleClientId,
         hd: cfg.allowedDomain,
         auto_select: mode === "dashboard",
-        cancel_on_tap_outside: false,
+        cancel_on_tap_outside: true,
         callback: handleGISCredential
       });
-      gisClient = id;
       return id;
     }).catch(error => {
       gisInitPromise = null;
@@ -164,10 +162,6 @@
       const overlay = showRecoveryOverlay(
         "ยืนยันบัญชี Google ไม่สำเร็จ กรุณาเลือกบัญชีมหาวิทยาลัย @" + (cfg.allowedDomain || "spu.ac.th") + " อีกครั้ง"
       );
-      if (overlay) {
-        const host = overlay.querySelector("#ooeSessionRecoveryGoogle");
-        if (host) host.dataset.ready = "";
-      }
       return;
     }
     saveCredential(response.credential);
