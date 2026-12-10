@@ -36,14 +36,14 @@ test("mobile filter controls are wrapped without replacing or renaming existing 
 
 test("mobile table cards use translated header labels and update after rerender",()=>{
   assert.match(mobileJs,/querySelectorAll\('thead th'\)/);
-  assert.match(mobileJs,/dataset\\.mobileLabel/);
+  assert.match(mobileJs,/dataset\.mobileLabel/);
   assert.match(mobileJs,/new root\.MutationObserver/);
   assert.match(mobileJs,/characterData:true/);
   assert.match(mobileJs,/ooe-mobile-profile-view-row/);
   assert.match(mobileJs,/ooe-mobile-placeholder-cell/);
   assert.match(mobileCss,/content:attr\(data-mobile-label\)/);
   assert.match(mobileCss,/\.table-wrap table\{[\s\S]*?min-width:0!important/);
-  assert.match(mobileCss,/\.table-wrap table tbody\{display:grid/);
+  assert.match(mobileCss,/\.table-wrap table tbody\{\s*display:grid/);
 });
 
 test("course, Profile and faculty-group rows retain their existing row classes and actions",()=>{
@@ -74,7 +74,7 @@ test("mobile primary touch targets are at least 44px",()=>{
   assert.match(mobileCss,/\.tree-toggle,\.gs-tree-toggle\{[\s\S]*?width:44px!important/);
   assert.match(mobileCss,/\.advice-btn\{width:44px!important;height:44px!important/);
   assert.match(mobileCss,/\.pager-controls button\{min-height:44px\}/);
-  assert.match(mobileCss,/\.lang-switch \.lang-btn\{min-height:44px;height:44px;min-width:44px\}/);
+  assert.match(mobileCss,/\.lang-switch \.lang-btn\{min-height:44px;height:44px;min-width:44px\}/);\n  assert.match(mobileCss,/\.profile-count-filter \.pcf-done\{min-height:44px;height:44px\}/);\n  assert.match(mobileCss,/\.gs-mode\{min-height:44px;height:auto\}/);\n  assert.match(mobileCss,/\.filters \.field select,\.filters \.field input\{[^}]*height:44px/);
 });
 
 test("Login remains isolated and receives a compact small-phone layout",()=>{
