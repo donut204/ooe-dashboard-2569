@@ -2455,3 +2455,20 @@ Phase 1 **ยังไม่เดาชื่อภาษาอังกฤษ�
 - Executed **9/9 actual isolated JavaScript lifecycle tests PASS** against the revised `auth.js`: proactive refresh scheduling, hidden-tab cancellation/no forced redirect, skipped One Tap retry, existing expired credentials locked behind in-page reauthentication, valid Google credential restoring the same URL/hash, invalid audience rejected, initial no-credential redirect and explicit logout, and unchanged source/date/script contracts. Tests mock Google GIS and DOM; native full Node suite and real Chrome/browser FedCM visual E2E remain unverified.
 - Security reminder: the site is static GitHub Pages and existing front-end-only claim checks **do not verify token cryptographic signatures**, so this is not a production-grade secure backend session. To guarantee truly durable login over many days would require moving authentication to a trusted backend and managing refresh/revocation with server-side controls. The patch does **not** authorize use of expired tokens.
 - This documentation-only commit advances main beyond the exact code merge SHA and triggers another Pages run; verify exact code SHA and doc SHA separately.
+
+## 10/12/2569 — Corrective Google Sign-In recovery: initialize GIS once per page
+
+### Evidence and root cause
+- OWNER tested PR #56 on Chrome and supplied a screenshot of the recovery overlay. Automatic reauthentication still did not complete. Review of deployed `auth.js` identified a second concrete defect: `renewCredential()` called `google.accounts.id.initialize()` for One Tap, then `offerInteractiveSignIn()` called `initialize()` again for the button, replacing the prior callback configuration.
+- Google's official [Sign in with Google JavaScript API reference](https://developers.google.com/identity/gsi/web/reference/js-reference) explicitly says `initialize()` should be called only once per page, including when using both One Tap and the Sign in with Google button; subsequent calls reset the configuration. This directly explains why the in-page recovery button may not deliver a credential to the expected callback.
+- Google also documents that FedCM/browser policy can require a user gesture and that Sign in with Google does not offer fully silent sign-in. Do not promise unattended auto-login where Google requires the user to click.
+
+### Corrective implementation
+- Use one memoized `initializeGIS(mode)` promise and one callback per page. The same initialized client handles One Tap `prompt()` and `renderButton()`; the button path must never initialize GIS again.
+- Route the one callback by page mode: login page saves a valid credential and navigates to the intended Dashboard URL; an expired Dashboard saves a fresh valid credential and removes the blocking overlay without changing the current URL/hash or client-side filters.
+- Keep existing expiry, Google audience, verified email, and SPU Workspace domain checks. Expired credentials remain invalid; manual Sign Out still clears the credential. No OAuth client ID/domain, source CSV, Google Sheet, KPI, scores, page content, or business rules change.
+- Reuse an existing Google GIS script tag before adding a script, and cache-bust `auth.js` on all four entry pages with `20261210-single-init-v2`.
+
+### Verification plan
+- Add regression coverage for the exact Google API contract: **one `initialize()` call total** even when both One Tap and the recovery/login button are rendered; successful button callback restores the current Dashboard; normal Login callback routes to `next`; invalid audience/expired credentials remain blocked; explicit Logout and source bindings remain unchanged.
+- A mocked GIS/DOM test is not proof of the live Google popup/FedCM callback. After merge, owner should click the in-page Google button once. If it still fails, capture the browser Console error and Network status for `https://accounts.google.com/gsi/client` (do not share ID tokens, cookies, or credential payloads).

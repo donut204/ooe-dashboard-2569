@@ -4,7 +4,7 @@
   const loginPage = "login.html";
   const tokenKey = cfg.storageKey || "ooe_google_credential";
   const loginSkipKey = "ooe_skip_auto_login_once";
-  const maxWaitMs = 12000;
+  const maxWaitMs = 15000;
   const refreshLeewaySeconds = 600;
   const retryDelayMs = 120000;
   let refreshJob = null;
@@ -13,6 +13,9 @@
   let recoveryJob = null;
   let overlayPending = false;
   let signedOut = false;
+  let gisInitPromise = null;
+  let gisMode = null;
+  let pendingCredentialResolve = null;
 
   function decodeJwt(token) {
     try {
@@ -62,7 +65,6 @@
   function dashboardUrl() {
     const raw = new URLSearchParams(location.search).get("next");
     if (!raw) return "index.html";
-    // Disallow absolute, protocol-relative, path traversal and unrecognized destinations.
     const m = raw.match(/^(index\.html|ai-tutor\.html|podcast\.html)(\?[^#]*)?(#.*)?$/);
     return m ? raw : "index.html";
   }
@@ -87,10 +89,12 @@
     } else renderUser(user);
     scheduleRenewal(user);
   }
+
   function loadGIS() {
     return new Promise((resolve, reject) => {
       if (window.google?.accounts?.id) return resolve(window.google.accounts.id);
-      let tag = document.querySelector('script[data-ooe-gis="1"]');
+      let tag = document.querySelector('script[data-ooe-gis="1"]') ||
+        document.querySelector('script[src^="https://accounts.google.com/gsi/client"]');
       if (!tag) {
         tag = document.createElement("script");
         tag.src = "https://accounts.google.com/gsi/client";
@@ -103,7 +107,9 @@
         if (done) return;
         done = true;
         clearTimeout(timer);
-        ok ? resolve(window.google.accounts.id) : reject(new Error("Google Identity Services unavailable"));
+        ok && window.google?.accounts?.id
+          ? resolve(window.google.accounts.id)
+          : reject(new Error("Google Identity Services unavailable"));
       };
       const timer = setTimeout(() => finish(false), maxWaitMs);
       tag.addEventListener("load", () => finish(Boolean(window.google?.accounts?.id)), { once: true });
@@ -111,48 +117,90 @@
       if (window.google?.accounts?.id) finish(true);
     });
   }
+
+  // Google requires initialize() once per page. One callback serves both One Tap
+  // and renderButton(), so a prompt attempt cannot overwrite the button callback.
+  function initializeGIS(mode) {
+    if (gisInitPromise) {
+      if (gisMode !== mode) return Promise.reject(new Error("Google Sign-In already initialized for another page mode"));
+      return gisInitPromise;
+    }
+    if (!isConfigured()) return Promise.reject(new Error("Google Sign-In is not configured"));
+    gisMode = mode;
+    gisInitPromise = loadGIS().then(id => {
+      id.initialize({
+        client_id: cfg.googleClientId,
+        hd: cfg.allowedDomain,
+        auto_select: mode === "dashboard",
+        cancel_on_tap_outside: true,
+        callback: handleGISCredential
+      });
+      return id;
+    }).catch(error => {
+      gisInitPromise = null;
+      gisMode = null;
+      throw error;
+    });
+    return gisInitPromise;
+  }
+
+  function showLoginError(message) {
+    const msg = document.getElementById("loginMessage");
+    if (msg) {
+      msg.textContent = message;
+      msg.className = "message error";
+    }
+  }
+
+  function handleGISCredential(response) {
+    if (gisMode === "login") {
+      handleGoogleCredential(response);
+      return;
+    }
+    const user = validateCredential(response?.credential);
+    if (!user || signedOut) {
+      const overlay = showRecoveryOverlay(
+        "ยืนยันบัญชี Google ไม่สำเร็จ กรุณาเลือกบัญชีมหาวิทยาลัย @" + (cfg.allowedDomain || "spu.ac.th") + " อีกครั้ง"
+      );
+      return;
+    }
+    saveCredential(response.credential);
+    const resolvePending = pendingCredentialResolve;
+    if (resolvePending) resolvePending(user);
+    enterDashboard(user);
+  }
+
   function renewCredential() {
-    // Google One Tap/FedCM does not reliably renew credentials in hidden tabs.
     if (signedOut || document.visibilityState === "hidden") return Promise.resolve(null);
     if (refreshJob) return refreshJob;
     refreshJob = (async () => {
-      if (!isConfigured()) return null;
       let id;
-      try { id = await loadGIS(); } catch (_) { return null; }
+      try { id = await initializeGIS("dashboard"); } catch (_) { return null; }
       return await new Promise(resolve => {
         let finished = false;
         const finish = user => {
           if (finished) return;
           finished = true;
           clearTimeout(timer);
+          if (pendingCredentialResolve === finish) pendingCredentialResolve = null;
           resolve(user);
         };
         const timer = setTimeout(() => finish(null), maxWaitMs);
+        pendingCredentialResolve = finish;
         try {
-          id.initialize({
-            client_id: cfg.googleClientId,
-            hd: cfg.allowedDomain,
-            auto_select: true,
-            cancel_on_tap_outside: true,
-            callback: response => {
-              const user = validateCredential(response?.credential);
-              if (user) saveCredential(response.credential);
-              finish(user);
-            }
-          });
-          // GIS prompt may fail or require user interaction depending on browser/FedCM.
           id.prompt(notification => {
-            if (notification?.isNotDisplayed?.() || notification?.isSkippedMoment?.() || notification?.isDismissedMoment?.()) {
-              finish(null);
-            }
+            if (
+              notification?.isNotDisplayed?.() ||
+              notification?.isSkippedMoment?.() ||
+              notification?.isDismissedMoment?.()
+            ) finish(null);
           });
         } catch (_) { finish(null); }
       });
     })().finally(() => { refreshJob = null; });
     return refreshJob;
   }
-  // An expired Google ID token is never accepted. This dialog preserves the open
-  // Dashboard URL and filters while the user obtains a fresh Google credential.
+
   function showRecoveryOverlay(message) {
     if (getUser() || signedOut) return null;
     if (!document.body) {
@@ -196,13 +244,12 @@
       document.body.appendChild(overlay);
     }
     overlay.querySelector("#ooeSessionRecoveryMessage").textContent = message;
-    // Fully opaque blocking UI is removed only after validating a fresh token.
     document.documentElement.classList.remove("auth-check");
     return overlay;
   }
 
   async function offerInteractiveSignIn() {
-    const overlay = showRecoveryOverlay("Google ต้องการยืนยันตัวตนอีกครั้ง กรุณาเข้าสู่ระบบเพื่อใช้งานต่อในหน้าเดิม");
+    const overlay = showRecoveryOverlay("Google ต้องการยืนยันตัวตนอีกครั้ง กรุณากดปุ่ม Google เพื่อใช้งานต่อในหน้าเดิม");
     if (!overlay) {
       if (!getUser() && !signedOut) {
         document.addEventListener("DOMContentLoaded", offerInteractiveSignIn, { once: true });
@@ -210,45 +257,28 @@
       return;
     }
     const host = overlay.querySelector("#ooeSessionRecoveryGoogle");
-    if (!host || host.dataset.ready) return;
+    if (!host || host.dataset.ready === "loading" || host.dataset.ready === "ready") return;
     host.dataset.ready = "loading";
     try {
-      const id = await loadGIS();
-      const current = getUser();
-      if (current) { enterDashboard(current); return; }
+      const id = await initializeGIS("dashboard");
+      if (getUser()) { enterDashboard(getUser()); return; }
       if (signedOut) return;
-      id.initialize({
-        client_id: cfg.googleClientId,
-        hd: cfg.allowedDomain,
-        auto_select: false,
-        cancel_on_tap_outside: true,
-        callback: response => {
-          const user = validateCredential(response?.credential);
-          if (!user || signedOut) {
-            overlay.querySelector("#ooeSessionRecoveryMessage").textContent =
-              "กรุณาใช้บัญชี Google Workspace @" + cfg.allowedDomain;
-            return;
-          }
-          saveCredential(response.credential);
-          enterDashboard(user);
-        }
-      });
       id.renderButton(host, {
         type: "standard", theme: "outline", size: "large",
-        text: "signin_with", shape: "pill", width: 280
+        text: "signin_with", shape: "pill", logo_alignment: "left", width: 280
       });
       host.dataset.ready = "ready";
     } catch (_) {
       host.dataset.ready = "";
       overlay.querySelector("#ooeSessionRecoveryMessage").textContent =
-        "ไม่สามารถเชื่อมต่อ Google Sign-In ได้ กรุณาใช้ลิงก์เข้าสู่ระบบด้านล่าง";
+        "เชื่อมต่อ Google Sign-In ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต หรือเปิดหน้าเข้าสู่ระบบอีกครั้ง";
     }
   }
 
   function recoverInPlace() {
     if (signedOut || document.visibilityState === "hidden") return Promise.resolve(null);
     if (recoveryJob) return recoveryJob;
-    showRecoveryOverlay("กำลังต่ออายุการเข้าสู่ระบบด้วย Google...");
+    showRecoveryOverlay("กำลังตรวจสอบการเข้าสู่ระบบ Google...");
     recoveryJob = (async () => {
       const renewed = await renewCredential();
       if (signedOut) return null;
@@ -275,7 +305,6 @@
     if (signedOut) return;
     if (renewed) { enterDashboard(renewed); return; }
     const stillValid = getUser();
-    // FedCM/One Tap may skip prompts; retry while the token is genuinely valid.
     if (stillValid) scheduleRetry(stillValid);
     else await recoverInPlace();
   }
@@ -298,7 +327,6 @@
     }
     const checkOnResume = () => {
       if (document.visibilityState === "hidden") {
-        // A background FedCM attempt is often blocked: never redirect in this state.
         if (refreshTimer) clearTimeout(refreshTimer);
         refreshTimer = null;
         return;
@@ -317,6 +345,7 @@
     document.addEventListener("visibilitychange", checkOnResume);
     return user;
   }
+
   function handleGoogleCredential(response) {
     const user = validateCredential(response?.credential);
     const msg = document.getElementById("loginMessage");
@@ -331,14 +360,18 @@
     saveCredential(response.credential);
     location.replace(dashboardUrl());
   }
+
   function logout() {
     signedOut = true;
     clearCredential();
     if (refreshTimer) clearTimeout(refreshTimer);
+    if (pendingCredentialResolve) pendingCredentialResolve(null);
     try { sessionStorage.setItem(loginSkipKey, "1"); } catch (_) {}
     try { window.google?.accounts?.id?.disableAutoSelect(); } catch (_) {}
+    try { window.google?.accounts?.id?.cancel(); } catch (_) {}
     location.replace(loginPage);
   }
+
   function setupLogin() {
     if (loginStarted) return;
     const msg = document.getElementById("loginMessage");
@@ -349,28 +382,25 @@
       return;
     }
     if (getUser()) { location.replace(dashboardUrl()); return; }
-    if (!window.google?.accounts?.id) {
-      // GIS is already included on login.html; wait for it, but never loop indefinitely.
-      loadGIS().then(setupLogin).catch(() => {
-        if (msg) { msg.textContent = "ไม่สามารถโหลด Google Sign-In ได้ กรุณาตรวจสอบการเชื่อมต่อแล้วรีเฟรชหน้า"; msg.className = "message error"; }
-      });
-      return;
-    }
     loginStarted = true;
-    google.accounts.id.initialize({
-      client_id: cfg.googleClientId, callback: handleGoogleCredential,
-      hd: cfg.allowedDomain, auto_select: false, cancel_on_tap_outside: true
-    });
-    google.accounts.id.renderButton(box, {
-      type: "standard", theme: "outline", size: "large", text: "signin_with",
-      shape: "pill", logo_alignment: "left", width: 300
-    });
-    // Only try silent re-auth for a genuine expired session returning from a dashboard.
     let loggedOut = false;
     try { loggedOut = sessionStorage.getItem(loginSkipKey) === "1"; sessionStorage.removeItem(loginSkipKey); } catch (_) {}
-    if (!loggedOut && new URLSearchParams(location.search).has("next")) {
-      try { google.accounts.id.prompt(); } catch (_) {}
-    }
+    initializeGIS("login").then(id => {
+      id.renderButton(box, {
+        type: "standard", theme: "outline", size: "large", text: "signin_with",
+        shape: "pill", logo_alignment: "left", width: 300
+      });
+      if (!loggedOut && new URLSearchParams(location.search).has("next")) {
+        try { id.prompt(); } catch (_) {}
+      }
+    }).catch(() => {
+      loginStarted = false;
+      if (msg) {
+        msg.textContent = "ไม่สามารถโหลด Google Sign-In ได้ กรุณาตรวจสอบการเชื่อมต่อแล้วรีเฟรชหน้า";
+        msg.className = "message error";
+      }
+    });
   }
+
   window.OOEAuth = { requireAuth, setupLogin, logout, getUser, handleGoogleCredential };
 })();
