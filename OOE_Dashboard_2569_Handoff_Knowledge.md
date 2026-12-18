@@ -2559,3 +2559,30 @@ Phase 1 **ยังไม่เดาชื่อภาษาอังกฤษ�
 - Contract checks confirmed all three pages contain the new Thai fallback and no longer contain the old `01/12/2569` label; CSV GIDs were verified unchanged.
 - Native `node --test`, live GitHub Pages deployment verification and authenticated browser visual checks have not yet been run.
 - PR #59 is still Draft and Production remains unchanged. Do not merge/deploy until OWNER explicitly approves release. After approval, verify the GitHub Pages deployment and hard-refresh the three Dashboard pages in Thai and English.
+
+## 18/12/2569 — Dashboard reference date update to 18/12/2569 (PR #61)
+
+### Owner request and superseded work
+- OWNER requested via GitHub connector: change the reference-date label on every Dashboard page to **18/12/2569**.
+- Draft PR #60 for 15/12/2569 was never merged and was explicitly closed as superseded before this work. No 15/12/2569 change reached Production.
+- This replacement work starts from current Production `main@00eabf91fd53c2de3d7452201bdb4deead173e5c`.
+
+### Scope and implementation
+- Dashboard pages in scope: GR/GS (`index.html`), AI Tutor (`ai-tutor.html`) and Podcast (`podcast.html`). GR and GS share one HTML page. Login has no reference-date label and is unchanged.
+- Branch: `fix/reference-date-20261218`.
+- PR #61: https://github.com/donut204/ooe-dashboard-2569/pull/61 — Draft, open, not merged.
+- Shared `assets/ooe-i18n.js` reference date changed from `2026-12-10` to `2026-12-18`; formatter output is Thai `18/12/2569` and English `18/12/2026`.
+- HTML fallback labels on GR/GS, AI Tutor and Podcast changed to `ข้อมูลอ้างอิง ณ วันที่ 18/12/2569`.
+- `assets/ooe-page-i18n.js` maps the new Thai label to `Data as of 18/12/2026`.
+- Cache-busting versions updated to `ooe-i18n.js?v=20261218-reference-date-v4` and, where applicable, `ooe-page-i18n.js?v=20261218-reference-date-v3`.
+- Reference-date regression file renamed from `tests/ooe-reference-date-20261210.test.js` to `tests/ooe-reference-date-20261218.test.js`; `tests/ooe-nav-all-pages.test.js` updated for the new date.
+
+### Guardrails and verification
+- Published CSV GIDs remain unchanged: GR/GS `131857057`, AI Tutor `223035731`, Podcast `149082930`.
+- KPI formulas, course/Profile scoring rules, filters, pagination, authentication and other business logic are unchanged.
+- This is a presentation/reference-date update only. It does not itself refresh Google Sheets/CSV data or assert that every source row was updated on 18 December.
+- V8 validation passed for updated JS/test sources and inline scripts on all three Dashboard HTML pages.
+- Shared formatter verified Thai `18/12/2569` and English `18/12/2026`; translation adapter verified `Data as of 18/12/2026`.
+- All three Dashboard pages contain the new Thai fallback and do not contain the previous Production displayed date `10/12/2569`.
+- Native `node --test`, GitHub Pages deployment verification and live authenticated browser visual checks have not yet been performed.
+- PR #61 remains Draft. Production `main` is unchanged until OWNER explicitly approves merge/deploy.
