@@ -2605,3 +2605,27 @@ Phase 1 **ยังไม่เดาชื่อภาษาอังกฤษ�
 ### Deployment verification status
 - At immediate post-merge inspection, GitHub reported no push workflow run or combined commit status yet for the merge SHA. Source publication to `main` is confirmed, but GitHub Pages propagation was not independently proven in that same check.
 - Follow-up: verify the live GitHub Pages site after propagation and hard-refresh if a browser still displays cached date assets.
+
+## 21/12/2569 — Dashboard reference date update to 20/12/2569 (Production-approved)
+
+### Owner request and scope
+- OWNER explicitly requested changing every Dashboard reference-date label to **20/12/2569** and instructed to publish to Production in the same round.
+- Work starts from current Production `main@e0fe407b9c12b16320747b42c57bc32afe96032f`.
+- Pages in scope: GR/GS (`index.html`), AI Tutor (`ai-tutor.html`) and Podcast (`podcast.html`). Login has no reference-date label and is unchanged.
+
+### Implementation
+- Branch: `fix/reference-date-20261220`.
+- Shared `assets/ooe-i18n.js` reference date changes from `2026-12-18` to `2026-12-20`; Thai output is `20/12/2569`, English output is `20/12/2026`.
+- HTML fallbacks on all three Dashboard page shells change to `ข้อมูลอ้างอิง ณ วันที่ 20/12/2569`.
+- `assets/ooe-page-i18n.js` maps the new Thai label to `Data as of 20/12/2026`.
+- Cache-busting updates to `ooe-i18n.js?v=20261220-reference-date-v5` and, where applicable, `ooe-page-i18n.js?v=20261220-reference-date-v4`.
+- Reference-date regression file is renamed to `tests/ooe-reference-date-20261220.test.js`; all-pages navigation regression is updated.
+
+### Guardrails
+- Published CSV GIDs remain unchanged: GR/GS `131857057`, AI Tutor `223035731`, Podcast `149082930`.
+- KPI formulas, course/Profile scoring, filters, pagination, authentication and other business logic are unchanged.
+- This is a presentation/reference-date update only; it does not itself refresh source rows.
+
+### Verification / release intent
+- V8 syntax and date/i18n/source-binding contracts are checked before merge.
+- OWNER approval to deploy is explicit in this request; after verification, merge to `main` and verify Production source plus GitHub Pages workflow/status where available.
