@@ -2629,3 +2629,22 @@ Phase 1 **ยังไม่เดาชื่อภาษาอังกฤษ�
 ### Verification / release intent
 - V8 syntax and date/i18n/source-binding contracts are checked before merge.
 - OWNER approval to deploy is explicit in this request; after verification, merge to `main` and verify Production source plus GitHub Pages workflow/status where available.
+
+## 21/12/2569 — Production release: reference date 20/12/2569 (PR #62 merged)
+
+### Release result
+- OWNER explicitly approved Production release in the same request.
+- PR #62 `fix(dashboard): update reference date to 20/12/2569` was successfully squash-merged into `main`.
+- Exact merge/code SHA: `9ed6ed3cdf916397a88d97fa6006676a2cb71380`.
+- PR: https://github.com/donut204/ooe-dashboard-2569/pull/62
+
+### Production source verification
+- Verified `main` at the merge SHA contains `ข้อมูลอ้างอิง ณ วันที่ 20/12/2569` on GR/GS, AI Tutor and Podcast.
+- Verified the previous displayed date `18/12/2569` is absent from those three Dashboard page fallbacks.
+- Shared `assets/ooe-i18n.js` uses `REFERENCE_DATE='2026-12-20'`; English output is `20/12/2026`.
+- `assets/ooe-page-i18n.js` maps the Thai label to `Data as of 20/12/2026`.
+- Published CSV GIDs, KPI formulas, scoring rules, filters, pagination, authentication and other business logic remain unchanged.
+
+### Deployment status
+- Immediate GitHub post-merge inspection returned no push workflow run or combined status for the merge SHA. Production source publication to `main` is confirmed; GitHub Pages propagation was not independently proven in that immediate check.
+- If a browser still shows the prior date, hard-refresh to bypass cached HTML/i18n assets.
