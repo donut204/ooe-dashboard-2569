@@ -2586,3 +2586,22 @@ Phase 1 **ยังไม่เดาชื่อภาษาอังกฤษ�
 - All three Dashboard pages contain the new Thai fallback and do not contain the previous Production displayed date `10/12/2569`.
 - Native `node --test`, GitHub Pages deployment verification and live authenticated browser visual checks have not yet been performed.
 - PR #61 remains Draft. Production `main` is unchanged until OWNER explicitly approves merge/deploy.
+
+## 21/12/2569 — Production release: reference date 18/12/2569 (PR #61 merged)
+
+### Owner approval and merge
+- OWNER explicitly instructed to publish the 18/12/2569 reference-date update to Production.
+- PR #61 `fix(dashboard): update reference date to 18/12/2569` was marked Ready and successfully squash-merged into `main`.
+- Exact merge/code SHA: `82de1feaec656b76bab9c126b6f66a6c8f565708`.
+- PR: https://github.com/donut204/ooe-dashboard-2569/pull/61
+
+### Production source verification
+- Verified `main` at the merge SHA contains `ข้อมูลอ้างอิง ณ วันที่ 18/12/2569` on GR/GS, AI Tutor and Podcast.
+- Verified the previous Production displayed date `10/12/2569` is absent from those three Dashboard page fallbacks.
+- Shared `assets/ooe-i18n.js` uses `REFERENCE_DATE='2026-12-18'`; English output is `18/12/2026`.
+- `assets/ooe-page-i18n.js` maps the Thai label to `Data as of 18/12/2026`.
+- Published CSV GIDs, KPI formulas, scoring rules, filters, pagination, authentication and other business logic remain unchanged.
+
+### Deployment verification status
+- At immediate post-merge inspection, GitHub reported no push workflow run or combined commit status yet for the merge SHA. Source publication to `main` is confirmed, but GitHub Pages propagation was not independently proven in that same check.
+- Follow-up: verify the live GitHub Pages site after propagation and hard-refresh if a browser still displays cached date assets.
